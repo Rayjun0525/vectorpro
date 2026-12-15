@@ -21,8 +21,11 @@ from vectorpro.runtime import VectorRuntime
 
 ROOT = Path(__file__).resolve().parents[2]
 BASE_PROGRAM = ROOT / "results/initial_model/program.json"
-ALLOWED = ["directory.list", "directory.entries", "list.length", "list.get", "list.append",
-           "text.concat", "text.byte", "text.starts_with", "text.ends_with", "buffer.new", "file.read"]
+# The library holds cursor access (list.at/list.next) and in-place text.append
+# instead of index access (list.get) and copying text.concat, so every walk the
+# learner can find reads each list byte once. The walk itself is still searched.
+ALLOWED = ["directory.list", "directory.entries", "buffer.length", "list.length", "list.at", "list.next",
+           "list.append", "text.append", "text.byte", "text.starts_with", "text.ends_with", "buffer.new", "file.read"]
 MODES = {  # contract name -> GNU ls flags observed for the evidence
     "ls_default": [], "ls_all": ["-a"], "ls_almost_all": ["-A"],
     "ls_default_zero": ["--zero"], "ls_all_zero": ["-a", "--zero"], "ls_almost_all_zero": ["-A", "--zero"],

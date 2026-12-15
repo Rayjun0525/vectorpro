@@ -1,13 +1,13 @@
 {
   "platform": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39",
   "ls_version": "ls (GNU coreutils) 9.4",
-  "program_pt_sha256": "29398ee9379d43dfce821c6efbc5261c5388b79f0becd40cc257372051854c22",
-  "program_vpb_sha256": "beb15bb136f6ee74ad1d7aa345ea715c0741567034a4c47954ee55b260973af8",
-  "myls_sha256": "c8f95ee34ebe2a5cc6c5e6580d23c31e129af3fe8f7ac2138f110648592bd023",
+  "program_pt_sha256": "544a68b451ec2ef1b76aa5e8c3c90974871f360e348df276f2535d0b812f10ef",
+  "program_vpb_sha256": "51b4f526af21ce85dcd011319c22acc6b92f8f05ba3feb6b5e6810e145452622",
+  "myls_sha256": "519874d36552259e00172002b28a61b145b371115a0d98bf9992da874595365d",
   "sizes_bytes": {
-    "myls": 440552,
-    "ls.vpb": 50941,
-    "ls.pt": 705117,
+    "myls": 445288,
+    "ls.vpb": 53890,
+    "ls.pt": 737821,
     "system_ls": 142312
   },
   "identical": [
@@ -508,7 +508,7 @@
       "same": false,
       "gnu": {
         "exit": 0,
-        "stdout_head": "total 80\n-rw-r--r-- 1 root root     1 Dec 15 09:19 -dash\ndrwxr-xr-x 2 root root  4096 Dec 15 09:19 a b\ndrwxr-xr-x 2 root root  4096 Dec 15 09:19 d1\ndrwxr-xr-x 2",
+        "stdout_head": "total 80\n-rw-r--r-- 1 root root     1 Dec 15 15:38 -dash\ndrwxr-xr-x 2 root root  4096 Dec 15 15:38 a b\ndrwxr-xr-x 2 root root  4096 Dec 15 15:38 d1\ndrwxr-xr-x 2",
         "stderr": ""
       },
       "myls": {
@@ -560,31 +560,31 @@
     "description": "in ls_default, directory.list's address vector replaced by file.read's",
     "original_eq_gnu": true,
     "tampered_exit": 2,
-    "tampered_stderr": "vprun: /tmp/tmp7fjg2c3o/tree/d1: Is a directory (os error 21)",
+    "tampered_stderr": "vprun: /tmp/tmps6t7ydvz/tree/d1: Is a directory (os error 21)",
     "passed": true
   },
   "timing": {
     "1000_entries": {
       "gnu_ls": {
-        "median_ms": 2.185,
-        "p95_ms": 2.924,
+        "median_ms": 2.333,
+        "p95_ms": 3.345,
         "runs": 200
       },
       "myls": {
-        "median_ms": 13.978,
-        "p95_ms": 20.213,
+        "median_ms": 13.496,
+        "p95_ms": 16.735,
         "runs": 200
       }
     },
     "usr_bin": {
       "gnu_ls": {
-        "median_ms": 1.928,
-        "p95_ms": 2.474,
+        "median_ms": 2.19,
+        "p95_ms": 3.751,
         "runs": 200
       },
       "myls": {
-        "median_ms": 23.922,
-        "p95_ms": 27.35,
+        "median_ms": 16.144,
+        "p95_ms": 23.481,
         "runs": 200
       }
     }

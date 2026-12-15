@@ -66,7 +66,13 @@ UTF-8 문자열 연산은 잘못된 인코딩을 거절한다. JSON은 중복 �
 `text.byte` 등 값→버퍼 기능으로 만든다. 즉치값은 프로그램의 선택적 `literals` 텐서에
 저장된다.
 
-새 호스트 기능은 `text.byte`, `text.starts_with`, `directory.entries`(`.`과 `..` 포함)다.
+커서 순회(2026-12-15 v3)도 같은 문법에 있다. 바이트 위치 레지스터를 들고 앞으로 가며,
+읽기(`buffer, value → buffer`)·전진(`buffer, value → value`)·크기(`buffer → value`) 기능을
+탐색한다. 끝 비교는 "위치 < 크기일 때만 0이 아님"이라는 행동 검사를 통과한 첫 기능을 쓴다.
+`list.at`·`list.next`·제자리 `text.append`와 함께 쓰면 각 항목을 한 번만 읽고 복사하지 않는다.
+같은 복잡도에서는 커서 순회를 색인 순회보다 먼저 시도한다(고정된 문법 우선순위).
+
+새 호스트 기능은 `text.byte`, `text.starts_with`, `directory.entries`(`.`과 `..` 포함), `list.at`, `list.next`, `text.append`다.
 `ls`의 6개 목록 모드를 이 문법으로 학습했다. 결과와 한계는
 [../demo/ls_rust/README.md](../demo/ls_rust/README.md), 테스트는 `tests/test_list_folds.py`.
 

@@ -308,12 +308,24 @@ def learn_stateful(registry: Registry, name: str, lesson: StateLesson) -> StateO
             except (ValueError, RuntimeError):
                 return False
 
+        def continue_valid(op, order):
+            """Behaviour probe: op(size, offset) is nonzero exactly while offset < size."""
+            if timed_out() or registry.get(op).executable.effects:
+                return False
+            top = min(17, (1 << lesson.width) - 1)
+            pairs = [(size, offset) for size in sorted({0, 1, 2, 3, top}) for offset in range(size + 1)]
+            rows = [pair if order == "measure-first" else pair[::-1] for pair in pairs]
+            try:
+                return [bool(v) for v in registry.get(op).run(rows, lesson.width)] == [o < s for s, o in pairs]
+            except (ValueError, RuntimeError):
+                return False
+
         from itertools import chain
         candidates = chain(buffer_loop_candidates(operations, lesson.input_types, lesson.max_steps, step_valid) if lesson.buffer_loops else (),
                            list_loop_candidates(operations, lesson.input_types, lesson.max_steps, step_valid, timed_out,
                                                 lesson.control_flow, lesson.list_reduction) if lesson.list_loops else (),
                            list_fold_candidates(operations, lesson.input_types, lesson.max_steps, step_valid,
-                                                *mine_constants(lesson), timed_out) if lesson.list_folds else ())
+                                                *mine_constants(lesson), timed_out, continue_valid) if lesson.list_folds else ())
         for instructions, registers, output, control in candidates:
             if timed_out() or tried >= lesson.candidate_budget:
                 reason = "time budget" if timed_out() else "candidate budget"

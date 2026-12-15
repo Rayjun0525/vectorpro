@@ -25,6 +25,9 @@ fn signature(op: &str) -> Option<(usize, bool)> {
         "directory.list" => (1, true),
         "list.length" => (1, false),
         "list.get" => (2, true),
+        "list.at" => (2, true),
+        "list.next" => (2, false),
+        "text.append" => (2, true),
         "list.append" => (2, true),
         "text.concat" => (2, true),
         "text.starts_with" => (2, false),
@@ -230,6 +233,41 @@ impl Host {
                     .ok_or("list index out of range")?
                     .to_vec();
                 self.put(item)?
+            }
+            "list.at" | "list.next" => {
+                // Cursor access: args[1] is the byte offset where an item starts;
+                // the cost is the item's length, not its position in the list.
+                let data = self.list_bytes(args[0])?;
+                let offset = usize::try_from(args[1]).ok().filter(|&o| o < data.len() && (o == 0 || data[o - 1] == 0))
+                    .ok_or("list offset is not the start of an item")?;
+                let end = offset + data[offset..].iter().position(|&b| b == 0).expect("NUL-terminated list");
+                if op == "list.at" {
+                    let item = data[offset..end].to_vec();
+                    self.put(item)?
+                } else {
+                    (end + 1) as u64
+                }
+            }
+            "text.append" => {
+                // In place: the first text grows and keeps its handle, so a growing
+                // result is never copied. Both sides must be UTF-8 text.
+                if args[0] == args[1] {
+                    return Err("text.append needs two different buffers".into());
+                }
+                for handle in [args[0], args[1]] {
+                    if !self.utf8_known.contains(&handle) && std::str::from_utf8(self.buffer(handle)?).is_err() {
+                        return Err("invalid UTF-8 text".into());
+                    }
+                }
+                let right = self.buffer(args[1])?.clone();
+                let left = self.buffers.get_mut(&args[0]).expect("checked above");
+                if left.len() + right.len() > MAX_BUFFER_BYTES {
+                    return Err("buffer exceeds configured byte limit".into());
+                }
+                left.extend_from_slice(&right);
+                self.live_bytes += right.len();
+                self.utf8_known.insert(args[0]);
+                args[0]
             }
             "list.append" => {
                 self.list_items(args[0])?; // validates the list encoding

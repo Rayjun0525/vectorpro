@@ -54,6 +54,9 @@ HOST_TYPES.update({"list.length": (("buffer",), "value"),
                    "text.byte": (("value",), "buffer"),
                    "directory.entries": (("path",), "buffer"),
                    "list.get": (("buffer", "value"), "buffer"),
+                   "list.at": (("buffer", "value"), "buffer"),
+                   "list.next": (("buffer", "value"), "value"),
+                   "text.append": (("buffer", "buffer"), "buffer"),
                    "list.append": (("buffer", "buffer"), "buffer"),
                    "path.join": (("path", "buffer"), "path"),
                    "text.concat": (("buffer", "buffer"), "buffer"),
@@ -146,6 +149,16 @@ class HostContext:
             if not 0 <= args[0] < 128:
                 raise ValueError("text.byte makes one ASCII byte (0..127), a valid UTF-8 text")
             result = self.put(bytes([args[0]]))
+        elif operation in ("list.at", "list.next"):
+            # Cursor access: args[1] is the byte offset where an item starts.
+            # Cost is the item's length, not its position in the list.
+            data, offset = self.buffers[args[0]], args[1]
+            if data and data[-1] != 0:
+                raise ValueError("lists require NUL-terminated items")
+            if offset >= len(data) or (offset and data[offset - 1] != 0):
+                raise ValueError("list offset is not the start of an item")
+            end = data.index(0, offset)
+            result = self.put(data[offset:end]) if operation == "list.at" else end + 1
         elif operation in ("list.length", "list.get", "list.append"):
             data = bytes(self.buffers[args[0]])
             if data and not data.endswith(b"\0"):
@@ -201,6 +214,17 @@ class HostContext:
         elif operation == "text.concat":
             left, right = (bytes(self.buffers[h]).decode("utf-8") for h in args)
             result = self.put((left + right).encode("utf-8"))
+        elif operation == "text.append":
+            # Extends the first text in place and returns the same handle, so a
+            # growing result is never copied. Both sides must be UTF-8 text.
+            if args[0] == args[1]:
+                raise ValueError("text.append needs two different buffers")
+            for h in args:
+                bytes(self.buffers[h]).decode("utf-8")
+            if len(self.buffers[args[0]]) + len(self.buffers[args[1]]) > self.max_buffer_bytes:
+                raise ValueError("buffer exceeds configured byte limit")
+            self.buffers[args[0]].extend(self.buffers[args[1]])
+            result = args[0]
         elif operation in ("text.ends_with", "text.starts_with"):
             text, part = (bytes(self.buffers[h]).decode("utf-8") for h in args)
             result = int(text.endswith(part) if operation == "text.ends_with" else text.startswith(part))
