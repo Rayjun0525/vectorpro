@@ -1,0 +1,313 @@
+{
+ "base_program": "results/initial_model/program.json",
+ "allowed_operations": [
+  "directory.list",
+  "directory.entries",
+  "list.length",
+  "list.get",
+  "list.append",
+  "text.concat",
+  "text.byte",
+  "text.starts_with",
+  "text.ends_with",
+  "buffer.new",
+  "file.read"
+ ],
+ "ls_version": "ls (GNU coreutils) 9.4",
+ "contracts": {
+  "ls_default": {
+   "flags": [],
+   "id": "vp1:49a0079a50c3fc8bff81e9a5a507b0e5eb39251a9e5f6c62a48dd67c9505a9de",
+   "seconds": 1.89,
+   "history": [
+    {
+     "strategy": "state search",
+     "steps": 10,
+     "tensor_steps": 14,
+     "candidates": 2231,
+     "control": "list-fold-selection",
+     "training_cases": 2,
+     "validation_cases": 4,
+     "accepted": true
+    }
+   ],
+   "program": [
+    "ls_default: learned state transformation",
+    "  shape: 1 operand(s) of W bits -> W bits",
+    "  vector program (state example search), disassembled from its tensors:",
+    "    r0 = input x0",
+    "    r1 = zero",
+    "    r2 = zero",
+    "    r3 = zero",
+    "    r4 = zero",
+    "    r5 = zero",
+    "    r6 = zero",
+    "    r7 = zero",
+    "    r8 = zero",
+    "    r9 = zero",
+    "    r10 = one",
+    "    r11 = 46",
+    "    r12 = 10",
+    "    @0: r7 = text.byte(r11)",
+    "    @1: r8 = text.byte(r12)",
+    "    @2: r1 = directory.list(r0)",
+    "    @3: r4 = buffer.new(r9)",
+    "    @4: r2 = list.length(r1)",
+    "    @5: (test only); if r2 != 0 goto @6 else @13",
+    "    @6: r2 = sub(r2, r10)",
+    "    @7: r3 = list.get(r1, r2)",
+    "    @8: r6 = text.starts_with(r3, r7)",
+    "    @9: (test only); if r6 != 0 goto @12 else @10",
+    "    @10: r5 = text.concat(r3, r8)",
+    "    @11: r4 = text.concat(r5, r4)",
+    "    @12: (test only); if r2 != 0 goto @6 else @13",
+    "    @13: (test only)",
+    "    result = r4",
+    "  learned from 2 training cases and 4 validation cases; 10 steps, 2231 candidates"
+   ]
+  },
+  "ls_all": {
+   "flags": [
+    "-a"
+   ],
+   "id": "vp1:24937625eb8701bdc23d9a158feef7c92bbe431177ffebdc8dee09647248db5a",
+   "seconds": 0.22,
+   "history": [
+    {
+     "strategy": "state search",
+     "steps": 8,
+     "tensor_steps": 11,
+     "candidates": 91,
+     "control": "list-fold",
+     "training_cases": 2,
+     "validation_cases": 4,
+     "accepted": true
+    }
+   ],
+   "program": [
+    "ls_all: learned state transformation",
+    "  shape: 1 operand(s) of W bits -> W bits",
+    "  vector program (state example search), disassembled from its tensors:",
+    "    r0 = input x0",
+    "    r1 = zero",
+    "    r2 = zero",
+    "    r3 = zero",
+    "    r4 = zero",
+    "    r5 = zero",
+    "    r6 = zero",
+    "    r7 = zero",
+    "    r8 = one",
+    "    r9 = 10",
+    "    @0: r6 = text.byte(r9)",
+    "    @1: r1 = directory.entries(r0)",
+    "    @2: r4 = buffer.new(r7)",
+    "    @3: r2 = list.length(r1)",
+    "    @4: (test only); if r2 != 0 goto @5 else @10",
+    "    @5: r2 = sub(r2, r8)",
+    "    @6: r3 = list.get(r1, r2)",
+    "    @7: r5 = text.concat(r3, r6)",
+    "    @8: r4 = text.concat(r5, r4)",
+    "    @9: (test only); if r2 != 0 goto @5 else @10",
+    "    @10: (test only)",
+    "    result = r4",
+    "  learned from 2 training cases and 4 validation cases; 8 steps, 91 candidates"
+   ]
+  },
+  "ls_almost_all": {
+   "flags": [
+    "-A"
+   ],
+   "id": "vp1:8fabd9a066ba56a88721d56bce204f9405194725abe7b24b04696c68d8e53faa",
+   "seconds": 0.19,
+   "history": [
+    {
+     "strategy": "state search",
+     "steps": 8,
+     "tensor_steps": 11,
+     "candidates": 127,
+     "control": "list-fold",
+     "training_cases": 2,
+     "validation_cases": 4,
+     "accepted": true
+    }
+   ],
+   "program": [
+    "ls_almost_all: learned state transformation",
+    "  shape: 1 operand(s) of W bits -> W bits",
+    "  vector program (state example search), disassembled from its tensors:",
+    "    r0 = input x0",
+    "    r1 = zero",
+    "    r2 = zero",
+    "    r3 = zero",
+    "    r4 = zero",
+    "    r5 = zero",
+    "    r6 = zero",
+    "    r7 = zero",
+    "    r8 = one",
+    "    r9 = 10",
+    "    @0: r6 = text.byte(r9)",
+    "    @1: r1 = directory.list(r0)",
+    "    @2: r4 = buffer.new(r7)",
+    "    @3: r2 = list.length(r1)",
+    "    @4: (test only); if r2 != 0 goto @5 else @10",
+    "    @5: r2 = sub(r2, r8)",
+    "    @6: r3 = list.get(r1, r2)",
+    "    @7: r5 = text.concat(r3, r6)",
+    "    @8: r4 = text.concat(r5, r4)",
+    "    @9: (test only); if r2 != 0 goto @5 else @10",
+    "    @10: (test only)",
+    "    result = r4",
+    "  learned from 2 training cases and 4 validation cases; 8 steps, 127 candidates"
+   ]
+  },
+  "ls_default_zero": {
+   "flags": [
+    "--zero"
+   ],
+   "id": "vp1:67a58117c8aa4424b811a6d8561cc1aa032292bbf3621dfa161eaf1ca18cb737",
+   "seconds": 8.28,
+   "history": [
+    {
+     "strategy": "state search",
+     "steps": 10,
+     "tensor_steps": 14,
+     "candidates": 2915,
+     "control": "list-fold-selection",
+     "training_cases": 2,
+     "validation_cases": 4,
+     "accepted": true
+    }
+   ],
+   "program": [
+    "ls_default_zero: learned state transformation",
+    "  shape: 1 operand(s) of W bits -> W bits",
+    "  vector program (state example search), disassembled from its tensors:",
+    "    r0 = input x0",
+    "    r1 = zero",
+    "    r2 = zero",
+    "    r3 = zero",
+    "    r4 = zero",
+    "    r5 = zero",
+    "    r6 = zero",
+    "    r7 = zero",
+    "    r8 = zero",
+    "    r9 = zero",
+    "    r10 = one",
+    "    r11 = 46",
+    "    r12 = zero",
+    "    @0: r7 = text.byte(r11)",
+    "    @1: r8 = text.byte(r12)",
+    "    @2: r1 = directory.list(r0)",
+    "    @3: r4 = buffer.new(r9)",
+    "    @4: r2 = list.length(r1)",
+    "    @5: (test only); if r2 != 0 goto @6 else @13",
+    "    @6: r2 = sub(r2, r10)",
+    "    @7: r3 = list.get(r1, r2)",
+    "    @8: r6 = text.starts_with(r3, r7)",
+    "    @9: (test only); if r6 != 0 goto @12 else @10",
+    "    @10: r5 = text.concat(r3, r8)",
+    "    @11: r4 = text.concat(r5, r4)",
+    "    @12: (test only); if r2 != 0 goto @6 else @13",
+    "    @13: (test only)",
+    "    result = r4",
+    "  learned from 2 training cases and 4 validation cases; 10 steps, 2915 candidates"
+   ]
+  },
+  "ls_all_zero": {
+   "flags": [
+    "-a",
+    "--zero"
+   ],
+   "id": "vp1:70edcc8e8598accbf1ed050cfdf3b4e5f72a86f8150dcf172a79cbe999e3f134",
+   "seconds": 0.52,
+   "history": [
+    {
+     "strategy": "state search",
+     "steps": 8,
+     "tensor_steps": 11,
+     "candidates": 103,
+     "control": "list-fold",
+     "training_cases": 2,
+     "validation_cases": 4,
+     "accepted": true
+    }
+   ],
+   "program": [
+    "ls_all_zero: learned state transformation",
+    "  shape: 1 operand(s) of W bits -> W bits",
+    "  vector program (state example search), disassembled from its tensors:",
+    "    r0 = input x0",
+    "    r1 = zero",
+    "    r2 = zero",
+    "    r3 = zero",
+    "    r4 = zero",
+    "    r5 = zero",
+    "    r6 = zero",
+    "    r7 = zero",
+    "    r8 = one",
+    "    r9 = zero",
+    "    @0: r6 = text.byte(r9)",
+    "    @1: r1 = directory.entries(r0)",
+    "    @2: r4 = buffer.new(r7)",
+    "    @3: r2 = list.length(r1)",
+    "    @4: (test only); if r2 != 0 goto @5 else @10",
+    "    @5: r2 = sub(r2, r8)",
+    "    @6: r3 = list.get(r1, r2)",
+    "    @7: r5 = text.concat(r3, r6)",
+    "    @8: r4 = text.concat(r5, r4)",
+    "    @9: (test only); if r2 != 0 goto @5 else @10",
+    "    @10: (test only)",
+    "    result = r4",
+    "  learned from 2 training cases and 4 validation cases; 8 steps, 103 candidates"
+   ]
+  },
+  "ls_almost_all_zero": {
+   "flags": [
+    "-A",
+    "--zero"
+   ],
+   "id": "vp1:91fb13fcca069aaffe483d5bd4851669bf5faef657167dd2dc730229b35a04ed",
+   "seconds": 0.42,
+   "history": [
+    {
+     "strategy": "state search",
+     "steps": 8,
+     "tensor_steps": 11,
+     "candidates": 139,
+     "control": "list-fold",
+     "training_cases": 2,
+     "validation_cases": 4,
+     "accepted": true
+    }
+   ],
+   "program": [
+    "ls_almost_all_zero: learned state transformation",
+    "  shape: 1 operand(s) of W bits -> W bits",
+    "  vector program (state example search), disassembled from its tensors:",
+    "    r0 = input x0",
+    "    r1 = zero",
+    "    r2 = zero",
+    "    r3 = zero",
+    "    r4 = zero",
+    "    r5 = zero",
+    "    r6 = zero",
+    "    r7 = zero",
+    "    r8 = one",
+    "    r9 = zero",
+    "    @0: r6 = text.byte(r9)",
+    "    @1: r1 = directory.list(r0)",
+    "    @2: r4 = buffer.new(r7)",
+    "    @3: r2 = list.length(r1)",
+    "    @4: (test only); if r2 != 0 goto @5 else @10",
+    "    @5: r2 = sub(r2, r8)",
+    "    @6: r3 = list.get(r1, r2)",
+    "    @7: r5 = text.concat(r3, r6)",
+    "    @8: r4 = text.concat(r5, r4)",
+    "    @9: (test only); if r2 != 0 goto @5 else @10",
+    "    @10: (test only)",
+    "    result = r4",
+    "  learned from 2 training cases and 4 validation cases; 8 steps, 139 candidates"
+   ]
+  }
+ }
+}

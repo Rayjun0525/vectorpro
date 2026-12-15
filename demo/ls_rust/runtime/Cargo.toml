@@ -1,0 +1,22 @@
+[package]
+name = "vectorpro-runtime"
+version = "0.1.0"
+edition = "2021"
+description = "Python-free executor for exported vectorpro tensor programs (VPB1)"
+
+[dependencies]
+
+[[bin]]
+name = "myls"
+path = "src/bin/myls.rs"
+
+[[bin]]
+name = "vprun"
+path = "src/bin/vprun.rs"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

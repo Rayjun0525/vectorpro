@@ -50,6 +50,13 @@ def run(
     budget = budget if budget is not None else 16 * n_steps * (width + 2)
 
     regs = (program.init @ constant_patterns(width)).expand(batch, -1, -1).clone()
+    if program.literals is not None:
+        bits = program.literals
+        if bits.shape[1] > width and bool(bits[:, width:].gt(0.5).any()):
+            raise ValueError("an immediate literal does not fit the register width")
+        bits = bits[:, :width] if bits.shape[1] >= width else torch.cat(
+            [bits, bits.new_zeros(bits.shape[0], width - bits.shape[1])], dim=1)
+        regs = regs + bits[None]
     loaded = program.inputs.sum(dim=0)  # (R,) 1 where an operand is loaded
     regs = regs * (1 - loaded)[None, :, None] + torch.einsum("ar,baw->brw", program.inputs, operands)
 

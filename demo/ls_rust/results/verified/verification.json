@@ -1,0 +1,598 @@
+{
+  "platform": "Linux-6.18.44-fc-v1782-x86_64-with-glibc2.39",
+  "ls_version": "ls (GNU coreutils) 9.4",
+  "program_pt_sha256": "29398ee9379d43dfce821c6efbc5261c5388b79f0becd40cc257372051854c22",
+  "program_vpb_sha256": "beb15bb136f6ee74ad1d7aa345ea715c0741567034a4c47954ee55b260973af8",
+  "myls_sha256": "c8f95ee34ebe2a5cc6c5e6580d23c31e129af3fe8f7ac2138f110648592bd023",
+  "sizes_bytes": {
+    "myls": 440552,
+    "ls.vpb": 50941,
+    "ls.pt": 705117,
+    "system_ls": 142312
+  },
+  "identical": [
+    {
+      "argv": [],
+      "exit": 0,
+      "stdout_bytes": 101
+    },
+    {
+      "argv": [
+        "-a"
+      ],
+      "exit": 0,
+      "stdout_bytes": 106
+    },
+    {
+      "argv": [
+        "-A"
+      ],
+      "exit": 0,
+      "stdout_bytes": 101
+    },
+    {
+      "argv": [
+        "-1"
+      ],
+      "exit": 0,
+      "stdout_bytes": 101
+    },
+    {
+      "argv": [
+        "--zero"
+      ],
+      "exit": 0,
+      "stdout_bytes": 101
+    },
+    {
+      "argv": [
+        "-a",
+        "--zero"
+      ],
+      "exit": 0,
+      "stdout_bytes": 106
+    },
+    {
+      "argv": [
+        "-A",
+        "--zero"
+      ],
+      "exit": 0,
+      "stdout_bytes": 101
+    },
+    {
+      "argv": [
+        "-1a"
+      ],
+      "exit": 0,
+      "stdout_bytes": 106
+    },
+    {
+      "argv": [
+        "-aA"
+      ],
+      "exit": 0,
+      "stdout_bytes": 101
+    },
+    {
+      "argv": [
+        "-Aa"
+      ],
+      "exit": 0,
+      "stdout_bytes": 106
+    },
+    {
+      "argv": [
+        "--all"
+      ],
+      "exit": 0,
+      "stdout_bytes": 106
+    },
+    {
+      "argv": [
+        "--almost-all"
+      ],
+      "exit": 0,
+      "stdout_bytes": 101
+    },
+    {
+      "argv": [
+        "--all",
+        "--almost-all"
+      ],
+      "exit": 0,
+      "stdout_bytes": 101
+    },
+    {
+      "argv": [
+        "--almost-all",
+        "--all"
+      ],
+      "exit": 0,
+      "stdout_bytes": 106
+    },
+    {
+      "argv": [
+        "--zer"
+      ],
+      "exit": 0,
+      "stdout_bytes": 101
+    },
+    {
+      "argv": [
+        "--alm"
+      ],
+      "exit": 0,
+      "stdout_bytes": 101
+    },
+    {
+      "argv": [
+        "d1"
+      ],
+      "exit": 0,
+      "stdout_bytes": 5
+    },
+    {
+      "argv": [
+        "d1",
+        "-a"
+      ],
+      "exit": 0,
+      "stdout_bytes": 13
+    },
+    {
+      "argv": [
+        "-A",
+        "d1"
+      ],
+      "exit": 0,
+      "stdout_bytes": 8
+    },
+    {
+      "argv": [
+        "empty"
+      ],
+      "exit": 0,
+      "stdout_bytes": 0
+    },
+    {
+      "argv": [
+        "hidden_only"
+      ],
+      "exit": 0,
+      "stdout_bytes": 0
+    },
+    {
+      "argv": [
+        "-a",
+        "hidden_only"
+      ],
+      "exit": 0,
+      "stdout_bytes": 11
+    },
+    {
+      "argv": [
+        "unicode"
+      ],
+      "exit": 0,
+      "stdout_bytes": 48
+    },
+    {
+      "argv": [
+        "spaces"
+      ],
+      "exit": 0,
+      "stdout_bytes": 48
+    },
+    {
+      "argv": [
+        "--zero",
+        "spaces"
+      ],
+      "exit": 0,
+      "stdout_bytes": 48
+    },
+    {
+      "argv": [
+        "order"
+      ],
+      "exit": 0,
+      "stdout_bytes": 24
+    },
+    {
+      "argv": [
+        "-a",
+        "order"
+      ],
+      "exit": 0,
+      "stdout_bytes": 33
+    },
+    {
+      "argv": [
+        "many"
+      ],
+      "exit": 0,
+      "stdout_bytes": 9000
+    },
+    {
+      "argv": [
+        "dotdir"
+      ],
+      "exit": 0,
+      "stdout_bytes": 7
+    },
+    {
+      "argv": [
+        "-A",
+        "dotdir"
+      ],
+      "exit": 0,
+      "stdout_bytes": 30
+    },
+    {
+      "argv": [
+        "d2",
+        "f2",
+        "missingx",
+        "d1",
+        "f1",
+        "empty"
+      ],
+      "exit": 2,
+      "stdout_bytes": 31
+    },
+    {
+      "argv": [
+        "d1",
+        "d2"
+      ],
+      "exit": 0,
+      "stdout_bytes": 16
+    },
+    {
+      "argv": [
+        "f1",
+        "d2"
+      ],
+      "exit": 0,
+      "stdout_bytes": 10
+    },
+    {
+      "argv": [
+        "--zero",
+        "d2",
+        "f1"
+      ],
+      "exit": 0,
+      "stdout_bytes": 10
+    },
+    {
+      "argv": [
+        "d1",
+        "missing"
+      ],
+      "exit": 2,
+      "stdout_bytes": 9
+    },
+    {
+      "argv": [
+        "f1"
+      ],
+      "exit": 0,
+      "stdout_bytes": 3
+    },
+    {
+      "argv": [
+        "./f1"
+      ],
+      "exit": 0,
+      "stdout_bytes": 5
+    },
+    {
+      "argv": [
+        "f1",
+        "./f1",
+        "dangling",
+        "link_d"
+      ],
+      "exit": 0,
+      "stdout_bytes": 31
+    },
+    {
+      "argv": [
+        "link_d"
+      ],
+      "exit": 0,
+      "stdout_bytes": 5
+    },
+    {
+      "argv": [
+        "link_f"
+      ],
+      "exit": 0,
+      "stdout_bytes": 7
+    },
+    {
+      "argv": [
+        "a b",
+        "it's"
+      ],
+      "exit": 0,
+      "stdout_bytes": 14
+    },
+    {
+      "argv": [
+        "--",
+        "-dash"
+      ],
+      "exit": 0,
+      "stdout_bytes": 6
+    },
+    {
+      "argv": [
+        "--",
+        "-dash",
+        "d2"
+      ],
+      "exit": 0,
+      "stdout_bytes": 13
+    },
+    {
+      "argv": [
+        "-"
+      ],
+      "exit": 2,
+      "stdout_bytes": 0
+    },
+    {
+      "argv": [
+        ""
+      ],
+      "exit": 2,
+      "stdout_bytes": 0
+    },
+    {
+      "argv": [
+        "/usr/bin"
+      ],
+      "exit": 0,
+      "stdout_bytes": 12827
+    },
+    {
+      "argv": [
+        "-a",
+        "/usr/bin",
+        "d1"
+      ],
+      "exit": 0,
+      "stdout_bytes": 12860
+    },
+    {
+      "argv": [
+        "no such"
+      ],
+      "exit": 2,
+      "stdout_bytes": 0
+    },
+    {
+      "argv": [
+        "it's missing"
+      ],
+      "exit": 2,
+      "stdout_bytes": 0
+    },
+    {
+      "argv": [
+        "tab\tx"
+      ],
+      "exit": 2,
+      "stdout_bytes": 0
+    },
+    {
+      "argv": [
+        "é"
+      ],
+      "exit": 2,
+      "stdout_bytes": 0
+    },
+    {
+      "argv": [
+        "a'b\"c"
+      ],
+      "exit": 2,
+      "stdout_bytes": 0
+    },
+    {
+      "argv": [
+        "it's $x"
+      ],
+      "exit": 2,
+      "stdout_bytes": 0
+    },
+    {
+      "argv": [
+        "\tstart"
+      ],
+      "exit": 2,
+      "stdout_bytes": 0
+    },
+    {
+      "argv": [
+        "--bogus"
+      ],
+      "exit": 2,
+      "stdout_bytes": 0
+    },
+    {
+      "argv": [
+        "-y"
+      ],
+      "exit": 2,
+      "stdout_bytes": 0
+    },
+    {
+      "argv": [
+        "--al"
+      ],
+      "exit": 2,
+      "stdout_bytes": 0
+    },
+    {
+      "argv": [
+        "--all=x"
+      ],
+      "exit": 2,
+      "stdout_bytes": 0
+    },
+    {
+      "argv": [
+        "-a",
+        "-9"
+      ],
+      "exit": 2,
+      "stdout_bytes": 0
+    },
+    {
+      "argv": [
+        "-1Ay"
+      ],
+      "exit": 2,
+      "stdout_bytes": 0
+    },
+    {
+      "argv": [
+        "--zero=1"
+      ],
+      "exit": 2,
+      "stdout_bytes": 0
+    }
+  ],
+  "different": [],
+  "known_differences": {
+    "help": {
+      "argv": [
+        "--help"
+      ],
+      "same": false,
+      "gnu": {
+        "exit": 0,
+        "stdout_head": "Usage: ls [OPTION]... [FILE]...\nList information about the FILEs (the current directory by default).\nSort entries alphabetically if none of -cftuvSUX nor --sort",
+        "stderr": ""
+      },
+      "myls": {
+        "exit": 0,
+        "stdout_head": "Usage: ls [OPTION]... [FILE]...\nList the FILEs, or the entries of directory FILEs (the current directory by default).\nEntries are sorted by byte value, as in th",
+        "stderr": ""
+      }
+    },
+    "version": {
+      "argv": [
+        "--version"
+      ],
+      "same": false,
+      "gnu": {
+        "exit": 0,
+        "stdout_head": "ls (GNU coreutils) 9.4\nCopyright (C) 2023 Free Software Foundation, Inc.\nLicense GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/gpl.html>.\nThis is",
+        "stderr": ""
+      },
+      "myls": {
+        "exit": 0,
+        "stdout_head": "ls (vectorpro tensor runtime) 0.2.0\nThe per-directory listing procedures were learned from observed examples and\nrun as tensors by a task-agnostic kernel; see d",
+        "stderr": ""
+      }
+    },
+    "unsupported_gnu_option": {
+      "argv": [
+        "-l"
+      ],
+      "same": false,
+      "gnu": {
+        "exit": 0,
+        "stdout_head": "total 80\n-rw-r--r-- 1 root root     1 Dec 15 09:19 -dash\ndrwxr-xr-x 2 root root  4096 Dec 15 09:19 a b\ndrwxr-xr-x 2 root root  4096 Dec 15 09:19 d1\ndrwxr-xr-x 2",
+        "stderr": ""
+      },
+      "myls": {
+        "exit": 2,
+        "stdout_head": "",
+        "stderr": "ls: invalid option -- 'l'\nTry 'ls --help' for more information.\n"
+      }
+    },
+    "ambiguous_with_unsupported": {
+      "argv": [
+        "--a"
+      ],
+      "same": false,
+      "gnu": {
+        "exit": 2,
+        "stdout_head": "",
+        "stderr": "ls: option '--a' is ambiguous; possibilities: '--all' '--almost-all' '--author'\nTry 'ls --help' for more information.\n"
+      },
+      "myls": {
+        "exit": 2,
+        "stdout_head": "",
+        "stderr": "ls: option '--a' is ambiguous; possibilities: '--all' '--almost-all'\nTry 'ls --help' for more information.\n"
+      }
+    },
+    "unsupported_gnu_option_then_invalid": {
+      "argv": [
+        "-a",
+        "-q9"
+      ],
+      "same": false,
+      "gnu": {
+        "exit": 2,
+        "stdout_head": "",
+        "stderr": "ls: invalid option -- '9'\nTry 'ls --help' for more information.\n"
+      },
+      "myls": {
+        "exit": 2,
+        "stdout_head": "",
+        "stderr": "ls: invalid option -- 'q'\nTry 'ls --help' for more information.\n"
+      }
+    }
+  },
+  "python_runtime_cross_check": {
+    "cases": 36,
+    "passed": 36,
+    "failures": []
+  },
+  "tamper_check": {
+    "description": "in ls_default, directory.list's address vector replaced by file.read's",
+    "original_eq_gnu": true,
+    "tampered_exit": 2,
+    "tampered_stderr": "vprun: /tmp/tmp7fjg2c3o/tree/d1: Is a directory (os error 21)",
+    "passed": true
+  },
+  "timing": {
+    "1000_entries": {
+      "gnu_ls": {
+        "median_ms": 2.185,
+        "p95_ms": 2.924,
+        "runs": 200
+      },
+      "myls": {
+        "median_ms": 13.978,
+        "p95_ms": 20.213,
+        "runs": 200
+      }
+    },
+    "usr_bin": {
+      "gnu_ls": {
+        "median_ms": 1.928,
+        "p95_ms": 2.474,
+        "runs": 200
+      },
+      "myls": {
+        "median_ms": 23.922,
+        "p95_ms": 27.35,
+        "runs": 200
+      }
+    }
+  },
+  "summary": {
+    "argument_vectors": 61,
+    "identical": 61,
+    "different": 0
+  },
+  "passed": true
+}

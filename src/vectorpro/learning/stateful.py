@@ -10,6 +10,7 @@ from vectorpro.host import HOST_TYPES, MemoryHostContext
 from vectorpro.learning.plan import LearningPlan, OutputWidth
 from vectorpro.learning.buffer_loops import buffer_loop_candidates
 from vectorpro.learning.list_loops import list_loop_candidates
+from vectorpro.learning.list_folds import list_fold_candidates, mine_constants
 from vectorpro.learning.registry import Capability, Registry, program_provenance
 from vectorpro.machine import HALT, NEXT, Instr, assemble
 from vectorpro.machine.program import MAX_ARGS
@@ -48,6 +49,7 @@ class StateLesson:
     list_reduction: bool = False
     output_type: str = "value"
     branches_only: bool = False
+    list_folds: bool = False
 
     def validate(self):
         if self.output_type not in ("value", "buffer"):
@@ -64,6 +66,8 @@ class StateLesson:
             raise ValueError("buffer_loops must be boolean")
         if type(self.list_loops) is not bool:
             raise ValueError("list_loops must be boolean")
+        if type(self.list_folds) is not bool:
+            raise ValueError("list_folds must be boolean")
         if type(self.list_reduction) is not bool or (self.list_reduction and not self.list_loops):
             raise ValueError("list_reduction requires list_loops and a boolean flag")
         if self.allowed_operations is not None and any(op not in HOST_TYPES for op in self.allowed_operations):
@@ -125,7 +129,8 @@ class StateLesson:
                    data.get("width", 16), data.get("max_steps", 3), data.get("candidate_budget", 5000),
                    data.get("control_flow", False), data.get("time_budget_seconds", 60.0),
                    data.get("buffer_loops", False), data.get("execution_budget"), data.get("list_loops", False),
-                   None, data.get("list_reduction", False), data.get("output_type", "value"), data.get("branches_only", False))
+                   None, data.get("list_reduction", False), data.get("output_type", "value"), data.get("branches_only", False),
+                   data.get("list_folds", False))
 
 
 @dataclass
@@ -163,7 +168,7 @@ def prefilter_instructions(registry, instructions, registers, output, case, less
     context = MemoryHostContext(case.before, directories=case.before_directories)
     context.processes = case.processes
     context.observations = case.observations
-    values = {name: int(value == "one") for name, value in registers.items()}
+    values = {name: value if isinstance(value, int) else int(value == "one") for name, value in registers.items()}
     for i, (value, kind) in enumerate(zip(case.inputs, lesson.input_types)):
         values[f"x{i}"] = context.put(value.encode()) if kind == "path" else context.put(bytes.fromhex(value)) if kind == "buffer" else value
     labels = {ins.label: i for i, ins in enumerate(instructions) if ins.label}
@@ -287,9 +292,11 @@ def learn_stateful(registry: Registry, name: str, lesson: StateLesson) -> StateO
     types = {f"x{i}": t for i, t in enumerate(lesson.input_types)} | {"zero": "value", "one": "value"}
     frontier = [((), types, ())]
     tried = 0
-    if lesson.buffer_loops or lesson.list_loops:
-        if lesson.output_type != "value":
-            raise ValueError("loop search currently requires value outputs")
+    if lesson.buffer_loops or lesson.list_loops or lesson.list_folds:
+        if lesson.output_type != "value" and (lesson.buffer_loops or lesson.list_loops):
+            raise ValueError("buffer/list loop search currently requires value outputs")
+        if lesson.list_folds and lesson.output_type != "buffer":
+            raise ValueError("list folds build buffer outputs")
         def step_valid(op, args):
             if timed_out() or registry.get(op).executable.effects:
                 return False
@@ -304,7 +311,9 @@ def learn_stateful(registry: Registry, name: str, lesson: StateLesson) -> StateO
         from itertools import chain
         candidates = chain(buffer_loop_candidates(operations, lesson.input_types, lesson.max_steps, step_valid) if lesson.buffer_loops else (),
                            list_loop_candidates(operations, lesson.input_types, lesson.max_steps, step_valid, timed_out,
-                                                lesson.control_flow, lesson.list_reduction) if lesson.list_loops else ())
+                                                lesson.control_flow, lesson.list_reduction) if lesson.list_loops else (),
+                           list_fold_candidates(operations, lesson.input_types, lesson.max_steps, step_valid,
+                                                *mine_constants(lesson), timed_out) if lesson.list_folds else ())
         for instructions, registers, output, control in candidates:
             if timed_out() or tried >= lesson.candidate_budget:
                 reason = "time budget" if timed_out() else "candidate budget"
@@ -315,7 +324,7 @@ def learn_stateful(registry: Registry, name: str, lesson: StateLesson) -> StateO
                 continue
             program = assemble(instructions, [f"x{i}" for i in range(plan.arity)], registers, output, registry.key_of)
             provenance = program_provenance(program, "state example search", input_types=list(lesson.input_types),
-                                            output_type="value", teaching_width=lesson.width, control=control,
+                                            output_type=lesson.output_type, teaching_width=lesson.width, control=control,
                                             execution_budget=lesson.execution_budget)
             executable = registry.build(plan, provenance)
             if matches(executable, lesson.training) and matches(executable, lesson.validation):

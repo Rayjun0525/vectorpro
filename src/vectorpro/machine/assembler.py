@@ -38,6 +38,18 @@ def _one_hot(index: int, size: int) -> torch.Tensor:
     return v
 
 
+def _literals(initial) -> torch.Tensor | None:
+    """Immediate values: an integer initial register value becomes LSB-first bits."""
+    values = [v for v in initial if isinstance(v, int)]
+    if not values:
+        return None
+    if any(type(v) is not int or v < 0 for v in values):
+        raise ValueError("immediate literals must be unsigned integers")
+    length = max(1, max(v.bit_length() for v in values))
+    return torch.tensor([[float(v >> i & 1) if isinstance(v, int) else 0.0 for i in range(length)]
+                         for v in initial])
+
+
 def assemble(
     instrs: Sequence[Instr],
     inputs: Sequence[str],
@@ -46,7 +58,8 @@ def assemble(
     key_of: Callable[[str], torch.Tensor],
     headroom: int = 0,
 ) -> VectorProgram:
-    """``registers`` maps every register name to its initial constant (inputs override it)."""
+    """``registers`` maps every register name to its initial constant or an unsigned
+    integer immediate (inputs override it)."""
     names = list(registers)
     reg = {n: i for i, n in enumerate(names)}
     n_regs, n_steps = len(names), len(instrs)
@@ -83,7 +96,9 @@ def assemble(
         next_true=torch.stack(nt),
         next_false=torch.stack(nf),
         inputs=torch.stack([_one_hot(reg[i], n_regs) for i in inputs]),
-        init=torch.stack([_one_hot(CONSTANTS.index(registers[n]), len(CONSTANTS)) for n in names]),
+        init=torch.stack([_one_hot(CONSTANTS.index("zero" if isinstance(registers[n], int) else registers[n]),
+                                   len(CONSTANTS)) for n in names]),
+        literals=_literals([registers[n] for n in names]),
         output=_one_hot(reg[output], n_regs),
         headroom=torch.tensor([float(headroom)]),
         calls=torch.tensor([float(ins.op is not None) for ins in instrs]),
@@ -133,6 +148,8 @@ def disassemble(program: VectorProgram, resolver: Resolver) -> list[str]:
     lines = [f"registers carry {program.extra_bits} extra bit(s)"] if program.extra_bits else []
     for r in range(n_regs):
         start = f"input x{inputs[r]}" if r in inputs else CONSTANTS[int(program.init[r].argmax())]
+        if r not in inputs and program.literals is not None and bool(program.literals[r].gt(0.5).any()):
+            start = str(sum(1 << i for i, b in enumerate(program.literals[r].tolist()) if b > 0.5))
         lines.append(f"{reg_name(r)} = {start}")
     for s in range(n_steps):
         dest = int(program.writes[s].argmax())

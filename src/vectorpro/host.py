@@ -50,6 +50,9 @@ HOST_TYPES.update({"list.length": (("buffer",), "value"),
                    "record.buffer": (("buffer",), "buffer"),
                    "record.value": (("buffer",), "value"),
                    "text.ends_with": (("buffer", "buffer"), "value"),
+                   "text.starts_with": (("buffer", "buffer"), "value"),
+                   "text.byte": (("value",), "buffer"),
+                   "directory.entries": (("path",), "buffer"),
                    "list.get": (("buffer", "value"), "buffer"),
                    "list.append": (("buffer", "buffer"), "buffer"),
                    "path.join": (("path", "buffer"), "path"),
@@ -130,6 +133,19 @@ class HostContext:
         elif operation == "directory.list":
             data = self._list_directory(self._path(args[0]))
             result = self.put(data)
+        elif operation == "directory.entries":
+            # The POSIX readdir view: the "." and ".." links are entries too.
+            # Same byte order as directory.list; no hiding or formatting.
+            listing = self._list_directory(self._path(args[0]))
+            names = sorted([b".", b".."] + (listing[:-1].split(b"\0") if listing else []))
+            data = b"".join(name + b"\0" for name in names)
+            if len(data) > self.max_buffer_bytes:
+                raise ValueError("directory listing exceeds configured byte limit")
+            result = self.put(data)
+        elif operation == "text.byte":
+            if not 0 <= args[0] < 128:
+                raise ValueError("text.byte makes one ASCII byte (0..127), a valid UTF-8 text")
+            result = self.put(bytes([args[0]]))
         elif operation in ("list.length", "list.get", "list.append"):
             data = bytes(self.buffers[args[0]])
             if data and not data.endswith(b"\0"):
@@ -185,9 +201,9 @@ class HostContext:
         elif operation == "text.concat":
             left, right = (bytes(self.buffers[h]).decode("utf-8") for h in args)
             result = self.put((left + right).encode("utf-8"))
-        elif operation == "text.ends_with":
-            text, suffix = (bytes(self.buffers[h]).decode("utf-8") for h in args)
-            result = int(text.endswith(suffix))
+        elif operation in ("text.ends_with", "text.starts_with"):
+            text, part = (bytes(self.buffers[h]).decode("utf-8") for h in args)
+            result = int(text.endswith(part) if operation == "text.ends_with" else text.startswith(part))
         elif operation in ("json.get", "json.text"):
             def reject_constant(value):
                 raise ValueError("JSON must be finite")

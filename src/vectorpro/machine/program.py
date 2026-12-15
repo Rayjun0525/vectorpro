@@ -8,7 +8,8 @@ A program has ``S`` steps over ``R`` registers of ``W`` bits. Step ``s``:
 * ``cond[s]``      ``(R+1,)`` one-hot register tested for non-zero; the last slot means "always";
 * ``next_true[s]`` / ``next_false[s]`` ``(S+1,)`` one-hot next step; the last slot halts.
 
-Registers start from ``init`` (one-hot over ``CONSTANTS``); ``inputs`` loads
+Registers start from ``init`` (one-hot over ``CONSTANTS``) plus optional
+``literals`` (an immediate unsigned value per register, LSB-first bits); ``inputs`` loads
 operands into registers; ``output`` selects the result register. ``headroom``
 gives registers that many extra high bits: operands are zero-extended on
 entry and the result is cut back to ``W`` bits on exit (like a carry bit, it
@@ -50,6 +51,7 @@ class VectorProgram:
     output: torch.Tensor      # (R,)
     headroom: torch.Tensor = field(default_factory=lambda: torch.zeros(1))  # (1,) extra bits
     calls: torch.Tensor | None = None  # (S,) execute call even when its output is discarded
+    literals: torch.Tensor | None = None  # (R, L) optional immediate bits added to ``init``
 
     def __post_init__(self) -> None:
         s, r = self.n_steps, self.n_registers
@@ -63,6 +65,8 @@ class VectorProgram:
         for name, shape in expected.items():
             if tuple(getattr(self, name).shape) != shape:
                 raise ValueError(f"{name} has shape {tuple(getattr(self, name).shape)}, expected {shape}")
+        if self.literals is not None and (self.literals.dim() != 2 or self.literals.shape[0] != r):
+            raise ValueError("literals must give one bit row per register")
         if self.inputs.shape[1] != r:
             raise ValueError("inputs must select among the registers")
 
@@ -90,7 +94,9 @@ class VectorProgram:
         return bool((targets <= steps).any())
 
     def to_data(self) -> dict:
-        return {f.name: getattr(self, f.name).tolist() for f in fields(self)}
+        # Programs without immediates keep their exact previous data (and contract IDs).
+        return {f.name: getattr(self, f.name).tolist() for f in fields(self)
+                if getattr(self, f.name) is not None}
 
     @classmethod
     def from_data(cls, data: dict) -> VectorProgram:

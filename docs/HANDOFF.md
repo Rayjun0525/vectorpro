@@ -7,6 +7,33 @@
 
 ## 현재 구현
 
+### ls 시연: 목록 누적 학습과 Python 없는 Rust 실행 (2026-12-15 최신)
+
+사용자 요청으로 `ls`를 학습한 텐서와 Rust 실행 파일로 만들었다. 명세·결과·한계는
+[../demo/ls_rust/README.md](../demo/ls_rust/README.md).
+
+- 범용 추가:
+  - 프로그램 텐서의 선택적 즉치값 `literals`. 없으면 저장 데이터와 계약 ID가 이전과 같다.
+  - 호스트 기능 `text.byte`, `text.starts_with`, `directory.entries`.
+  - 목록 역순 누적 문법 `list_folds`(버퍼 출력, 예제에서 상수 추출).
+  - 계약 학습 `execution_budget` 상한을 20,000에서 10,000,000으로 올림.
+- 학습: GNU ls(`LC_ALL=C`)의 출력을 예제 디렉터리에서 관찰해 6개 모드 계약을 학습했다.
+  기본/`-a`/`-A` × 줄바꿈/`--zero`이고, 각 0.2~8.3초가 걸렸다.
+- Rust 런타임(`demo/ls_rust/runtime`): VPB v2를 읽고, 커널·학습 단위 테이블·호스트 기능
+  일부를 옮겼다. CLI 앞단(옵션·머리글·오류·종료 코드)은 사람이 작성했으며 학습 결과가 아니다.
+- 검증: GNU ls와 인자 조합 61/61에서 stdout·stderr·종료 코드가 같았다.
+  Python 런타임 교차 확인 36/36, 변조 검사 통과.
+  - `myls` 440,552 B, `ls.vpb` 50,941 B.
+  - `--help`/`--version`은 자체 문구다. GNU의 다른 옵션은 지원하지 않는다.
+  - 터미널 열 배치와 C 이외 로케일은 다르다.
+- 회귀: 관련 4 passed, **전체 435 passed (177.69초)**. 이번 환경에서 transformers가 없어 첫 전체
+  실행이 수집 단계에서 실패했고, 4.57.6을 설치한 뒤 통과했다.
+- 환경: Claude Code 클라우드 세션(Linux, Python 3.13, torch 2.15 PyPI). 지정 nerdctl 컨테이너에서는
+  재현하지 않았다.
+- 현재 단계: 목록·문자열 처리의 누적 결과를 학습하고 이식 가능한 실행기로 배포하는 첫 사례다.
+- 다음 과제: `-l`용 파일 정보(stat) 기능과 서식 학습, 여러 옵션을 한 절차로 일반화하는 학습,
+  누적 절차의 O(n²) 비용, UTF-8이 아닌 이름, 터미널 열 배치.
+
 ### Windows nerdctl 환경 재연결과 로컬 목표 진단 (2026-10-06 최신)
 
 사용자가 `nerdctl` 사용을 명시해 기존 Windows Rancher Desktop의
@@ -1012,7 +1039,7 @@ nerdctl exec -e OMP_NUM_THREADS=1 -e MKL_NUM_THREADS=1 vectorpro-test python scr
   해석 품질은 모델·주소·인증 설정과 별도 실측이 필요하다. CPU 추적은 미구현이다.
 - Linux 및 사용자 허용 Windows 환경에서 동일 동작을 확인했다. macOS 실측은 남아 있다.
 - 우선 초기모델을 확실히 한다. 초기모델 이후의 운영 기능을 성급히 확장하지 않는다.
-- `ls`는 사용자가 가능성을 질문한 사례이지 현재 구현 과제가 아니다.
+- `ls`는 2026-12-15 사용자 요청으로 시연을 구현했다(demo/ls_rust). 범위와 한계는 그 README를 따른다.
 
 ## 파일 변환 초기모델과 외부 연결
 
