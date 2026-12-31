@@ -81,6 +81,45 @@ def generate(out, steps, workers):
     print(info)
 
 
+def harder(out, workers):
+    """Longer problems, added after dev but before any test result was seen. Also overlap checks."""
+    with Pool(workers) as pool:
+        hard = pool.map_async(gen_eval, [(3003 + k, 15, (k,)) for k in range(9, 13)], chunksize=1).get()
+    data = pickle.load(open(out / "eval.pkl", "rb"))
+    data["hard"] = [p for part in hard for p in part]
+    pickle.dump(data, open(out / "eval.pkl", "wb"))
+    print("hard", Counter(p.length for p in data["hard"]))
+
+
+def shapes(args):
+    """Replay gen_train's random stream without features to recover the training program shapes."""
+    seed, count, banned = args
+    rng, rows, kept = random.Random(seed), 0, set()
+    while rows < count:
+        p = sample(rng, TRAIN_CASES)
+        if p is None or p.length < 1 or shape(p) in banned or (p.length <= 2 and rng.random() < .7):
+            continue
+        rows += p.length
+        kept.add(shape(p))
+    return kept
+
+
+def overlap(out, steps, workers):
+    data = pickle.load(open(out / "eval.pkl", "rb"))
+    banned = {shape(p) for p in data["dev"] + data["test"]}
+    with Pool(workers) as pool:
+        trained = set().union(*pool.map(shapes, [(5000 + i, steps // workers, banned) for i in range(workers)]))
+    ops = {tuple(op for op, _ in program) for _, program in trained}
+    info = {"distinct_training_shapes": len(trained)}
+    for split, problems in data.items():
+        info[split] = {"problems": len(problems), "exact_shape_in_training": sum(shape(p) in trained for p in problems),
+                       "same_operation_sequence_in_training": sum(tuple(o for o, _ in p.program) in ops for p in problems)}
+        if split == "practical":
+            info[split]["exact_names"] = [p.name for p in problems if shape(p) in trained]
+    (out / "overlap.json").write_text(json.dumps(info, indent=1))
+    print(json.dumps(info, indent=1))
+
+
 def collate(rows, blind):
     n = max(len(r[2]) for r in rows)
     b = len(rows)
@@ -160,7 +199,8 @@ def solve(args):
         policy(warm.start(), warm.after)  # exclude first-call setup
     a, b = TRAIN_CASES, TRAIN_CASES + VALIDATION
     check = problem.cases(a, b)
-    r = search(problem.cases(0, a), check.solved_by, seconds=seconds, **options)
+    r = search(problem.cases(0, a), check.solved_by, seconds=seconds,
+               max_steps=14 if split == "hard" else 10, **options)
     r["held_out"] = bool(r["program"]) and problem.cases(b, b + HELD_OUT).solved_by(r["program"])
     r["tensor_ok"] = tensor_check(problem.cases(b, b + HELD_OUT), r["program"]) if r["program"] else None
     return {"split": split, "problem": index, "name": problem.name, "length": problem.length, "arm": arm, **r}
@@ -245,7 +285,7 @@ def summarize(rows):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("action", choices=["generate", "train", "evaluate", "baseline"])
+    ap.add_argument("action", choices=["generate", "train", "evaluate", "baseline", "harder", "overlap"])
     ap.add_argument("--out", type=Path, default=Path("results/path_model"))
     ap.add_argument("--steps", type=int, default=160000)
     ap.add_argument("--seconds", type=float, default=5)
@@ -259,6 +299,10 @@ if __name__ == "__main__":
         generate(a.out, a.steps, a.workers)
     elif a.action == "train":
         train(a.out, a.seconds, a.workers)
+    elif a.action == "harder":
+        harder(a.out, a.workers)
+    elif a.action == "overlap":
+        overlap(a.out, a.steps, a.workers)
     elif a.action == "evaluate":
         evaluate_split(a.out, a.split, a.arms, a.seconds, a.workers, a.tag or a.split)
     else:
