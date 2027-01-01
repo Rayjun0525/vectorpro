@@ -1,6 +1,8 @@
+mod mcp;
+
 use std::path::{Path, PathBuf};
 use std::time::Duration;
-use tensorpro::{file, json::{hex, obj, s, utf8, Json}, learn, lesson::{value, Lesson}, native::Native, ops::{Type, Value, OPS}, program::{Module, MAX_STEPS}, Res};
+use tensorpro::{file, json::{hex, obj, s, utf8, Json}, learn::{self, Learned}, lesson::{value, Lesson}, native::Native, ops::{Type, Value, OPS}, program::{Callee, Module, MAX_STEPS}, Res};
 
 const USAGE: &str = "tp learns programs from examples and runs them. A .tp file holds only 1, 0 and -1 plus names.
 
@@ -13,12 +15,16 @@ const USAGE: &str = "tp learns programs from examples and runs them. A .tp file 
   tp check FILE.tp LESSON.json    Test a program on every case of a lesson, in memory.
   tp show FILE.tp [--json]        What it does, its inputs, and its steps.
   tp operations                   The provided operations.
+  tp mcp LIBRARY [--root DIRECTORY] [--outside]
+      Serve the programs of the directory LIBRARY to an LLM as MCP tools, over standard input and output.
+      Programs can change files under --root. Only with --outside can they start processes or use the network.
 
 A lesson:
   {\"name\": \"backup\", \"description\": \"copy a file next to itself\", \"inputs\": {\"file\": \"path\"},
    \"examples\": [{\"inputs\": {\"file\": \"a\"}, \"before\": {\"a\": \"x\"}, \"after\": {\"a\": \"x\", \"a.bak\": \"x\"}}, ...],
    \"checks\": [...]}
   Types: int, path, bytes, list. \"output\" names a result type; cases then have \"output\" too.
+  \"uses\": [\"add\"] lets it call add.tp, which lies next to the lesson.
   before/after list every file; \"dir/\": null is a directory. Binary data is {\"hex\": \"00ff\"}.
   \"calls\" in a case records process, network and system calls: {\"op\", \"args\", \"result\", \"after\"}.";
 
@@ -49,6 +55,35 @@ fn json(v: &Value, t: Type) -> Json {
     }
 }
 
+fn summary(l: &Learned) -> String {
+    let f = l.module.main();
+    let mut text = format!("learned {} from {} examples; it passed {} unused checks.\n", f.name, f.examples, f.checks);
+    if l.absorbed > 0 { text += &format!("{} of the examples were checks that an earlier attempt failed.\n", l.absorbed); }
+    if let Some(x) = &l.gap {
+        let x = f.inputs.iter().zip(x).map(|((n, _), v)| format!("{n} = {v}")).collect::<Vec<_>>().join(", ");
+        text += &format!("It refuses inputs its examples do not cover, such as {x}. Add that example if it should work.\n");
+    }
+    text
+}
+
+fn steps(m: &Module) -> String { (0..m.functions.len()).rev().map(|f| m.show(f)).collect::<Vec<_>>().join("\n") }
+
+fn about(m: &Module) -> Json {
+    let f = m.main();
+    obj([("name", s(&f.name)), ("description", s(&f.description)),
+        ("inputs", Json::Obj(f.inputs.iter().map(|(n, t)| (n.clone().into_bytes(), s(t.name()))).collect())),
+        ("output", f.output.map_or(Json::Null, |t| s(t.name()))),
+        ("touches", s(format!("{:?}", m.touch(Callee::Function(m.functions.len() - 1))).to_lowercase())),
+        ("examples", Json::Int(f.examples as i128)), ("checks", Json::Int(f.checks as i128))])
+}
+
+/// Adds the program of a file to those a lesson may call.
+fn add(library: &mut Module, path: &Path) -> Res<()> {
+    let m = file::load(path)?;
+    file::link(library, &m, m.functions.len() - 1);
+    Ok(())
+}
+
 fn learn_command(mut args: Vec<String>) -> Result<(), Stop> {
     let (mut out, mut library, mut seconds, mut source) = (None, Module::default(), 60.0, None);
     args.reverse();
@@ -56,7 +91,7 @@ fn learn_command(mut args: Vec<String>) -> Result<(), Stop> {
         let mut next = || args.pop().ok_or(Stop::Usage(format!("{a} needs a value")));
         match &a[..] {
             "-o" => out = Some(PathBuf::from(next()?)),
-            "--use" => { let m = file::load(Path::new(&next()?))?; file::link(&mut library, &m, m.functions.len() - 1); }
+            "--use" => add(&mut library, Path::new(&next()?))?,
             "--seconds" => seconds = next()?.parse::<f64>().ok().filter(|v| (0.0..=86400.0).contains(v)).ok_or(Stop::Usage("--seconds needs a number".into()))?,
             _ if a.starts_with("--") || source.is_some() => return usage(format!("unexpected {a:?}")),
             _ => source = Some(a),
@@ -64,17 +99,11 @@ fn learn_command(mut args: Vec<String>) -> Result<(), Stop> {
     }
     let Some(source) = source else { return usage("learn needs a lesson file") };
     let lesson = lesson(&source)?;
+    for name in &lesson.uses { add(&mut library, &Path::new(&source).with_file_name(format!("{name}.tp")))?; }
     let learned = learn::learn(&lesson, &library, Duration::from_secs_f64(seconds))?;
     let out = out.unwrap_or_else(|| PathBuf::from(format!("{}.tp", lesson.name)));
     file::save(&learned.module, &out)?;
-    let f = learned.module.main();
-    let mut text = format!("{}: learned {} from {} examples; it passed {} unused checks.\n", out.display(), f.name, f.examples, f.checks);
-    if learned.absorbed > 0 { text += &format!("{} of the examples were checks that an earlier attempt failed.\n", learned.absorbed); }
-    if let Some(x) = learned.gap {
-        let x = f.inputs.iter().zip(x).map(|((n, _), v)| format!("{n} = {v}")).collect::<Vec<_>>().join(", ");
-        text += &format!("It refuses inputs its examples do not cover, such as {x}. Add that example if it should work.\n");
-    }
-    Ok(print(text.as_bytes())?)
+    Ok(print(format!("{}: {}", out.display(), summary(&learned)).as_bytes())?)
 }
 
 fn run_command(args: Vec<String>) -> Result<(), Stop> {
@@ -138,22 +167,28 @@ fn main_command(mut args: Vec<String>) -> Result<(), Stop> {
         }
         ("show", [program]) => {
             let m = file::load(Path::new(program))?;
-            let text: Vec<String> = (0..m.functions.len()).rev().map(|f| m.show(f)).collect();
-            Ok(print(text.join("\n").as_bytes())?)
+            Ok(print(steps(&m).as_bytes())?)
         }
         ("show", [program, flag]) if flag == "--json" => {
-            let m = file::load(Path::new(program))?;
-            let f = m.main();
-            let text = obj([("name", s(&f.name)), ("description", s(&f.description)),
-                ("inputs", Json::Obj(f.inputs.iter().map(|(n, t)| (n.clone().into_bytes(), s(t.name()))).collect())),
-                ("output", f.output.map_or(Json::Null, |t| s(t.name()))),
-                ("touches", s(format!("{:?}", m.touch(tensorpro::program::Callee::Function(m.functions.len() - 1))).to_lowercase())),
-                ("examples", Json::Int(f.examples as i128)), ("checks", Json::Int(f.checks as i128))]).dump(false)?;
+            let text = about(&file::load(Path::new(program))?).dump(false)?;
             Ok(print(format!("{text}\n").as_bytes())?)
         }
         ("operations", []) => {
             let list = |o: &tensorpro::ops::Op| o.inputs.iter().map(|t| t.name()).collect::<Vec<_>>().join(", ");
             Ok(print(OPS.iter().map(|o| format!("{}({}) -> {}: {}\n", o.name, list(o), o.output.name(), o.about)).collect::<String>().as_bytes())?)
+        }
+        ("mcp", _) => {
+            let (mut library, mut root, mut outside, mut rest) = (None, None, false, args.into_iter());
+            while let Some(a) = rest.next() {
+                match &a[..] {
+                    "--root" => root = Some(PathBuf::from(rest.next().ok_or(Stop::Usage("--root needs a directory".into()))?)),
+                    "--outside" => outside = true,
+                    _ if library.is_none() && !a.starts_with("--") => library = Some(PathBuf::from(a)),
+                    _ => return usage(format!("unexpected {a:?}")),
+                }
+            }
+            let Some(library) = library else { return usage("mcp needs a directory for the programs") };
+            Ok(mcp::Server::new(&library, root, outside)?.serve()?)
         }
         ("help" | "--help" | "-h", _) => Ok(print(format!("{USAGE}\n").as_bytes())?),
         ("version" | "--version", _) => Ok(print(concat!("tp ", env!("CARGO_PKG_VERSION"), "\n").as_bytes())?),

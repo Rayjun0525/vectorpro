@@ -38,7 +38,7 @@ use Touch::*;
 use Type::*;
 const fn op(name: &'static str, inputs: &'static [Type], output: Type, touch: Touch, about: &'static str) -> Op { Op { name, inputs, output, touch, about } }
 
-pub static OPS: [Op; 37] = [
+pub static OPS: [Op; 38] = [
     op("buffer.new", &[Int], Bytes, Nothing, "zero bytes of the given length"),
     op("buffer.length", &[Bytes], Int, Nothing, "number of bytes"),
     op("buffer.get", &[Bytes, Int], Int, Nothing, "one byte by position"),
@@ -47,6 +47,7 @@ pub static OPS: [Op; 37] = [
     op("file.read", &[Path], Bytes, Reads, "contents of a file"),
     op("file.write", &[Path, Bytes], Int, Writes, "replace or create a file; returns its size"),
     op("path.exists", &[Path], Int, Reads, "1 if a file or directory exists"),
+    op("path.is_directory", &[Path], Int, Reads, "1 if a directory exists"),
     op("file.remove", &[Path], Int, Writes, "delete one file"),
     op("file.move", &[Path, Path], Int, Writes, "move a file, replacing a destination file"),
     op("directory.create", &[Path], Int, Writes, "create one directory"),
@@ -140,6 +141,7 @@ fn perform(op: &str, mut x: Vec<Value>, world: &mut dyn World) -> Res<Value> {
         "file.read" => return Ok(Value::Bytes(world.read(&path(&x[0])?)?)),
         "file.write" => { let b = x[1].data()?; world.write(&path(&x[0])?, b)?; return int(b.len() as i64); }
         "path.exists" => return int(world.exists(&path(&x[0])?)? as i64),
+        "path.is_directory" => return int(world.directory(&path(&x[0])?)? as i64),
         "file.remove" => { world.remove(&path(&x[0])?)?; return int(1); }
         "file.move" => { world.rename(&path(&x[0])?, &path(&x[1])?)?; return int(1); }
         "directory.create" => { world.create(&path(&x[0])?)?; return int(1); }

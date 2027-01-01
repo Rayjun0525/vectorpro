@@ -71,6 +71,13 @@ impl Native {
     }
     fn root(&self) -> Res<&Path> { self.root.as_deref().ok_or_else(|| "this function needs --root DIRECTORY".into()) }
     fn path(&self, name: &str) -> Res<PathBuf> { inside(self.root()?, name) }
+    fn metadata(&self, path: &str) -> Res<Option<fs::Metadata>> {
+        match self.path(path)?.metadata() {
+            Ok(m) => Ok(Some(m)),
+            Err(e) if matches!(e.kind(), std::io::ErrorKind::NotFound | std::io::ErrorKind::NotADirectory) => Ok(None),
+            Err(e) => Err(io(e)),
+        }
+    }
 }
 
 impl World for Native {
@@ -81,13 +88,8 @@ impl World for Native {
         Ok(Arc::new(data))
     }
     fn write(&mut self, path: &str, data: &Arc<Vec<u8>>) -> Res<()> { fs::write(self.path(path)?, &data[..]).map_err(io) }
-    fn exists(&mut self, path: &str) -> Res<bool> {
-        match self.path(path)?.metadata() {
-            Ok(_) => Ok(true),
-            Err(e) if matches!(e.kind(), std::io::ErrorKind::NotFound | std::io::ErrorKind::NotADirectory) => Ok(false),
-            Err(e) => Err(io(e)),
-        }
-    }
+    fn exists(&mut self, path: &str) -> Res<bool> { Ok(self.metadata(path)?.is_some()) }
+    fn directory(&mut self, path: &str) -> Res<bool> { Ok(self.metadata(path)?.is_some_and(|m| m.is_dir())) }
     fn remove(&mut self, path: &str) -> Res<()> { let p = self.path(path)?; not_directory(&p)?; fs::remove_file(p).map_err(io) }
     fn rename(&mut self, from: &str, to: &str) -> Res<()> {
         let (a, b) = (self.path(from)?, self.path(to)?);

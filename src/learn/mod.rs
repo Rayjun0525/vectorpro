@@ -9,7 +9,7 @@ pub mod rules;
 use crate::lesson::{Case, Lesson};
 use crate::ops::{Type, Value};
 use crate::program::{Body, Module};
-use crate::world::Memory;
+use crate::world::{Files, Memory};
 use crate::Res;
 use build::{Block, End};
 use plan::{facts, perform, rule, search, search_loops, Item, Plan, Problem};
@@ -104,8 +104,11 @@ fn plans(lesson: &Lesson, examples: &[Case], library: &Module, until: Instant, d
             pool.add(E::Input(i).into(), *t, examples.iter().map(|c| Some(c.inputs[i].clone())).collect(), 0);
         }
         for v in [0, 1] { pool.add(constant(Value::Int(v)), Type::Int, vec![Some(Value::Int(v)); n], 0); }
-        // Files that are there in every case may be meant by name.
-        if n > 1 { for path in worlds[0].files.keys().filter(|f| worlds.iter().all(|w| w.files.contains_key(*f))).take(16) {
+        // Files that are there in every case, before or afterwards, may be meant by name.
+        let always = |sides: Vec<&Files>| sides[0].keys().filter(|f| sides.iter().all(|s| s.contains_key(*f))).take(16).cloned().collect::<Vec<_>>();
+        let mut fixed = always(worlds.iter().map(|w| &w.files).collect());
+        for f in always(p.goals.iter().collect()) { if !fixed.contains(&f) { fixed.push(f); } }
+        if n > 1 { for path in &fixed {
             let v = Value::bytes(path.as_bytes());
             pool.add(constant(v.clone()), Type::Path, vec![Some(v); n], 1);
         } }

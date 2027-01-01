@@ -1,0 +1,9 @@
+{"name": "list_files", "description": "폴더 바로 안의 파일 이름만 한 줄에 하나씩 적는다", "inputs": {"folder": "path", "out": "path"},
+  "examples": [
+    {"inputs": {"folder": "box", "out": "names.txt"}, "before": {"box/": null, "box/a.txt": "hi", "box/b.md": "", "box/old/": null, "box/old/z.txt": "deep", "other.txt": "keep"}, "after": {"box/": null, "box/a.txt": "hi", "box/b.md": "", "box/old/": null, "box/old/z.txt": "deep", "other.txt": "keep", "names.txt": "a.txt\nb.md\n"}},
+    {"inputs": {"folder": "src", "out": "o.txt"}, "before": {"src/": null, "src/c.csv": "1,2\n", "src/k": "x", "src/report 1.pdf": "pp", "o.txt": "old stuff", "misc/": null, "misc/q.txt": "q"}, "after": {"src/": null, "src/c.csv": "1,2\n", "src/k": "x", "src/report 1.pdf": "pp", "o.txt": "c.csv\nk\nreport 1.pdf\n", "misc/": null, "misc/q.txt": "q"}},
+    {"inputs": {"folder": "empty", "out": "res.txt"}, "before": {"empty/": null, "n.txt": "n"}, "after": {"empty/": null, "n.txt": "n", "res.txt": ""}},
+    {"inputs": {"folder": "d", "out": "l.txt"}, "before": {"d/": null, "d/aa/": null, "d/one.txt": "1"}, "after": {"d/": null, "d/aa/": null, "d/one.txt": "1", "l.txt": "one.txt\n"}}],
+  "checks": [
+    {"inputs": {"folder": "pics", "out": "all.txt"}, "before": {"pics/": null, "pics/1.png": "a", "pics/2.png": "b", "pics/3.png": "c", "pics/m.jpg": "d", "pics/sub/": null, "pics/sub/x.png": "e", "r.md": "r"}, "after": {"pics/": null, "pics/1.png": "a", "pics/2.png": "b", "pics/3.png": "c", "pics/m.jpg": "d", "pics/sub/": null, "pics/sub/x.png": "e", "r.md": "r", "all.txt": "1.png\n2.png\n3.png\nm.jpg\n"}},
+    {"inputs": {"folder": "none", "out": "e.txt"}, "before": {"none/": null, "none/s/": null, "e.txt": "before"}, "after": {"none/": null, "none/s/": null, "e.txt": ""}}]}

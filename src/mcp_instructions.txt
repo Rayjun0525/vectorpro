@@ -1,0 +1,14 @@
+tp turns examples into small, fixed programs that run later without an LLM. Use it for file, text, list and whole-number tasks that will be repeated.
+
+1. Call programs. If one fits, run it.
+2. Otherwise call learn with a name, the inputs, about 3 examples and at least 2 checks. Describe only situations before and after, never steps.
+3. Read the returned steps, then run it.
+
+Good examples:
+- Invent small ones; do not copy private data, because lessons are stored next to the programs.
+- Vary everything that should not matter: names, contents, lengths, number of files. What stays the same in all examples is taken to be fixed.
+- Include unrelated files that must stay as they are, and every situation with its own behaviour (file exists or not, file or folder, empty, number 0), at least twice each.
+- Calculations on numbers need many small cases, for example every pair from -6 to 6. Work out each answer carefully.
+- Repeated calculation needs learned programs for its steps in uses: a sum from 0 to n needs add and minus_one; multiplication needs add, double, half and odd.
+- If learning says nothing was found, first look for a mistake in the examples, then split the task into smaller programs and pass them in uses.
+It cannot learn decimals, dates, regular expressions, sorting, or anything that needs judgement.

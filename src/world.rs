@@ -9,6 +9,7 @@ pub trait World {
     fn read(&mut self, path: &str) -> Res<Arc<Vec<u8>>>;
     fn write(&mut self, path: &str, data: &Arc<Vec<u8>>) -> Res<()>;
     fn exists(&mut self, path: &str) -> Res<bool>;
+    fn directory(&mut self, path: &str) -> Res<bool>;
     fn remove(&mut self, path: &str) -> Res<()>;
     fn rename(&mut self, from: &str, to: &str) -> Res<()>;
     fn create(&mut self, path: &str) -> Res<()>;
@@ -74,6 +75,7 @@ impl World for Memory {
         Ok(())
     }
     fn exists(&mut self, path: &str) -> Res<bool> { Ok(self.files.contains_key(path)) }
+    fn directory(&mut self, path: &str) -> Res<bool> { Ok(matches!(self.files.get(path), Some(None))) }
     fn remove(&mut self, path: &str) -> Res<()> {
         if !matches!(self.files.get(path), Some(Some(_))) { return Err("no such file".into()); }
         self.files.remove(path);

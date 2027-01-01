@@ -31,4 +31,4 @@ fn greatest_common_divisor_from_remainder_from_subtraction() {
 }
 
 #[test]
-fn file_lessons() { for n in ["backup", "move_missing"] { learn(n, &[]); } }
+fn file_lessons() { for n in ["backup", "move_missing", "add_memo", "list_files"] { learn(n, &[]); } }

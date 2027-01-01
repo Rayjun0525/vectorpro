@@ -1,0 +1,8 @@
+{"type": "object", "properties": {
+  "inputs": {"type": "object", "description": "A value for every input."},
+  "before": {"type": "object", "description": "ALL files and directories before: {\"dir/\": null, \"dir/a.txt\": \"contents\"}. Left out: none."},
+  "after": {"type": "object", "description": "ALL files and directories afterwards, also the unchanged ones. Left out: same as before."},
+  "output": {"description": "The returned value, if the program has an output."},
+  "calls": {"type": "array", "description": "What outside calls returned in this case, in order. Operations: process.run with args [REQUEST, STDIN], result {stdout, stderr, code}; network.http with args [REQUEST], result {status, body}. REQUEST is JSON text that the program must be given as an input, {\"argv\": [\"tool\", \"x\"]} or {\"url\": \"http://...\"}.",
+    "items": {"type": "object", "properties": {"op": {"type": "string"}, "args": {"type": "array", "items": {"type": "string"}}, "result": {}, "after": {"type": "object"}}, "required": ["op", "args", "result"]}}},
+ "required": ["inputs"], "additionalProperties": false}

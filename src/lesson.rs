@@ -15,6 +15,8 @@ pub struct Lesson {
     pub description: String,
     pub inputs: Vec<(String, Type)>,
     pub output: Option<Type>,
+    /// Learned programs, next to the lesson, that the new one may call.
+    pub uses: Vec<String>,
     pub examples: Vec<Case>,
     /// Never used for learning unless one fails; then it becomes an example.
     pub checks: Vec<Case>,
@@ -65,12 +67,19 @@ fn observed(v: &Json) -> Res<Observed> {
     Ok(Observed { op: op.into(), args, result, after: v.get("after").map(files).transpose()? })
 }
 
+/// Program names become file names, so they never hold a path.
+pub fn named(name: &str) -> Res<()> {
+    if !name.is_empty() && name.len() <= 100 && !name.starts_with('.') && name.chars().all(|c| c.is_alphanumeric() || "_-.".contains(c)) { return Ok(()); }
+    Err(format!("{name:?}: a name may use letters, digits, _ - and ."))
+}
+
 impl Lesson {
     pub fn parse(text: &str) -> Res<Lesson> {
         let v = Json::parse(text)?;
-        v.only(&["name", "description", "inputs", "output", "examples", "checks"])?;
+        v.only(&["name", "description", "inputs", "output", "uses", "examples", "checks"])?;
         let name = v.req("name")?.str()?;
-        if name.is_empty() || !name.chars().all(|c| c.is_alphanumeric() || "_-.".contains(c)) { return Err("name may use letters, digits, _ - and .".into()); }
+        named(name)?;
+        let uses = match v.get("uses") { Some(u) => u.strs()?.into_iter().map(|u| named(u).map(|_| u.to_string())).collect::<Res<_>>()?, None => vec![] };
         let inputs = v.req("inputs")?.fields()?.iter().map(|(n, t)| Ok((crate::json::utf8(n)?.to_string(), Type::parse(t.str()?)?))).collect::<Res<Vec<_>>>()?;
         let output = v.get("output").filter(|o| **o != Json::Null).map(|t| Type::parse(t.str()?)).transpose()?;
         let case = |c: &Json| -> Res<Case> {
@@ -90,7 +99,7 @@ impl Lesson {
             Ok(Case { inputs: values, before, after, output: result, observed })
         };
         let cases = |key: &str| v.req(key)?.arr()?.iter().enumerate().map(|(i, c)| case(c).map_err(|e| format!("{key} {}: {e}", i + 1))).collect::<Res<Vec<_>>>();
-        let l = Lesson { name: name.into(), description: v.get("description").map_or(Ok(""), Json::str)?.into(), output, examples: cases("examples")?, checks: cases("checks")?, inputs };
+        let l = Lesson { name: name.into(), description: v.get("description").map_or(Ok(""), Json::str)?.into(), output, uses, examples: cases("examples")?, checks: cases("checks")?, inputs };
         if l.examples.is_empty() || l.checks.is_empty() { return Err("a lesson needs examples, and checks that are not among them".into()); }
         if let Some(i) = l.checks.iter().position(|c| l.examples.iter().any(|e| (&e.inputs, &e.before, &e.observed) == (&c.inputs, &c.before, &c.observed))) {
             return Err(format!("check {} repeats an example", i + 1));

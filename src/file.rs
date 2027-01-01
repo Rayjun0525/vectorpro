@@ -279,13 +279,14 @@ pub fn load(path: &Path) -> Res<Module> {
     std::fs::read(path).map_err(|e| e.to_string()).and_then(|d| decode(&d)).map_err(|e| format!("{}: {e}", path.display()))
 }
 
+pub fn save(m: &Module, path: &Path) -> Res<()> { replace(path, &encode(m)?) }
+
 /// Writes next to the target first, so that a failure never leaves half a file.
-pub fn save(m: &Module, path: &Path) -> Res<()> {
-    let data = encode(m)?;
+pub fn replace(path: &Path, data: &[u8]) -> Res<()> {
     let dir = path.parent().filter(|p| !p.as_os_str().is_empty()).unwrap_or(Path::new("."));
     let write = || -> std::io::Result<()> {
         let mut f = tempfile::Builder::new().prefix(".tp").tempfile_in(dir)?;
-        std::io::Write::write_all(&mut f, &data)?;
+        std::io::Write::write_all(&mut f, data)?;
         #[cfg(unix)]
         {
             use std::os::unix::fs::PermissionsExt;

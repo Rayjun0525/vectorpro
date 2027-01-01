@@ -26,12 +26,21 @@ cd lessons && for n in add double half odd; do ../target/release/tp learn $n.jso
 
 `tp help`에 모든 명령과 예제 파일 형식이, `tp operations`에 기본 연산 목록이 있다.
 
+## LLM에게 말로 시키기
+
+```sh
+claude mcp add tp -- $PWD/target/release/tp mcp ~/tp-programs --root ~/작업폴더
+```
+
+그다음 "in 폴더에서 out에 없는 파일만 옮겨줘"처럼 말하면, LLM이 예제를 만들어 가르치고 실행한다.
+다음부터는 배운 프로그램을 바로 쓴다. 다른 클라이언트, 권한, 시험 결과는 [docs/MCP.md](docs/MCP.md).
+
 ## 무엇을 배우나
 
 | 종류 | 예 |
 |---|---|
 | 파일·폴더·텍스트 작업 | 복사, 이동, 백업, 이어쓰기 |
-| 조건 | 파일이 있으면/없으면, 값이 0이면 (AND·OR·NOT 조합) |
+| 조건 | 파일이 있으면/없으면, 폴더이면, 값이 0이면 (AND·OR·NOT 조합) |
 | 반복 | 폴더의 `.txt`만 백업, 목록 합치기 |
 | 계산 | 덧셈, 비교, 절반 → 이것들로 곱셈, 나머지, 최대공약수 |
 | 프로세스·HTTP | 성공하면 저장, 실패하면 기록 |
@@ -55,6 +64,7 @@ cd lessons && for n in add double half odd; do ../target/release/tp learn $n.jso
 
 ## 문서
 
+- [LLM 연결](docs/MCP.md)
 - [.tp 파일 형식](docs/FORMAT.md)
 - [학습 방법, 측정, 한계](docs/LEARNER.md)
 - [인수인계](docs/HANDOFF.md)
