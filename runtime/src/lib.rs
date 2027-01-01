@@ -25,10 +25,15 @@ impl Executor {
     /// Loads and verifies a program. `root` confines all file and process working directories.
     pub fn open(program: &Path, root: Option<&Path>) -> Res<Executor> {
         let data = load::read(program)?;
-        if data.get("format").and_then(|f| f.str().ok()) != Some("vectorpro-runtime") || data.get("version") != Some(&Json::Int(1)) {
+        if data.get("format").and_then(|f| f.str().ok()) != Some("vectorpro-runtime") || !matches!(data.get("version"), Some(Json::Int(1 | 2))) {
             return Err("unsupported vector runtime file".into());
         }
         let registry = Registry::load(data.req("registry")?)?;
+        // Version 2 marks condition rules, so that older executors refuse instead of ignoring them.
+        let ruled = registry.caps.iter().any(|c| c.provenance.get("program").is_some_and(|p| p.get("rules").is_some()));
+        if data.get("version") != Some(&Json::Int(1 + ruled as i128)) {
+            return Err("runtime file version does not match its condition rules".into());
+        }
         let mut builder = contract::Builder::new(&registry);
         let contracts = (0..registry.caps.len()).map(|i| builder.build(i)).collect::<Res<Vec<_>>>()?;
         if let Some(saved) = data.get("contracts") {

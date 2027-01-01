@@ -15,6 +15,8 @@ pub struct Step {
     pub args: [Option<usize>; 3],
     pub dest: Option<usize>,
     pub test: Option<usize>,
+    /// An OR of AND clauses over (register, must be non-zero). Replaces `test` when not empty.
+    pub rules: Vec<Vec<(usize, bool)>>,
     pub yes: usize,
     pub no: usize,
 }
@@ -82,6 +84,27 @@ fn one(row: &Json, size: usize) -> Res<usize> {
     select(row, size)?.ok_or_else(|| "program selector is empty".into())
 }
 
+/// Rows of -1/0/1: 1 wants a non-zero register, -1 a zero one, 0 ignores it. All-zero rows are unused.
+fn rule(clauses: &[Json], count: usize, size: usize) -> Res<Vec<Vec<(usize, bool)>>> {
+    if clauses.len() != count { return Err("rules has the wrong shape".into()); }
+    let mut out = vec![];
+    for clause in clauses {
+        let row = clause.arr()?;
+        if row.len() != size { return Err("rules has the wrong shape".into()); }
+        let mut literals = vec![];
+        for (i, v) in row.iter().enumerate() {
+            match v.num()? {
+                0.0 => {}
+                1.0 => literals.push((i, true)),
+                -1.0 => literals.push((i, false)),
+                _ => return Err("rules must contain only -1, 0 and 1".into()),
+            }
+        }
+        if !literals.is_empty() { out.push(literals); }
+    }
+    Ok(out)
+}
+
 fn floats(v: &Json) -> Res<Vec<f32>> { v.arr()?.iter().map(|x| Ok(x.num()? as f32)).collect() }
 
 fn nearest(keys: &[Vec<f32>], key: &[f32]) -> Res<usize> {
@@ -130,15 +153,21 @@ fn program(p: &Json, arity: usize, keys: &[Vec<f32>]) -> Res<Program> {
     let calls = match t.get("calls") { Some(c) => Some(bits(c.arr()?)?), None => None };
     if calls.as_ref().is_some_and(|c| c.len() != n) { return Err("calls has the wrong size".into()); }
     let register = |i: usize| (i < r).then_some(i);
+    let rules = match t.get("rules") { Some(_) => Some(rows(t, n, "rules")?), None => None };
+    let clauses = rules.map_or(Ok(0), |x| x.first().map_or(Ok(0), |s| s.arr().map(<[Json]>::len)))?;
+    if rules.is_some() && clauses == 0 { return Err("rules has the wrong shape".into()); }
     let steps = (0..n).map(|s| {
         let dest = register(one(&writes[s], r + 1)?);
         let args = reads[s].arr()?;
         if args.len() != 3 { return Err("reads has the wrong shape".into()); }
         let calls = calls.as_ref().map_or(dest.is_some(), |c| c[s]);
+        let rules = match rules { Some(x) => rule(x[s].arr()?, clauses, r)?, None => vec![] };
+        let test = register(one(&cond[s], r + 1)?);
+        if test.is_some() && !rules.is_empty() { return Err("a step cannot have both a rule and a tested register".into()); }
         Ok(Step {
             call: if calls { Some(nearest(keys, &floats(&t.req("keys")?.arr()?[s])?)?) } else { None },
             args: [select(&args[0], r)?, select(&args[1], r)?, select(&args[2], r)?],
-            dest, test: register(one(&cond[s], r + 1)?), yes: one(&yes[s], n + 1)?, no: one(&no[s], n + 1)?,
+            dest, test, rules, yes: one(&yes[s], n + 1)?, no: one(&no[s], n + 1)?,
         })
     }).collect::<Res<Vec<_>>>()?;
     let extra = match t.get("headroom") {
@@ -251,7 +280,9 @@ impl Registry {
                 let v = self.run(op, &a[..self.caps[op].arity], w, host)? & m;
                 if let Some(d) = s.dest { regs[d] = v; }
             }
-            pc = if s.test.is_none_or(|t| regs[t] != 0) { s.yes } else { s.no };
+            let go = if s.rules.is_empty() { s.test.is_none_or(|t| regs[t] != 0) }
+                     else { s.rules.iter().any(|c| c.iter().all(|(r, nonzero)| (regs[*r] != 0) == *nonzero)) };
+            pc = if go { s.yes } else { s.no };
         }
         Ok(regs[p.output] & mask(width))
     }

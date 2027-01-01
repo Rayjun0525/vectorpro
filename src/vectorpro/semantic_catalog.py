@@ -113,6 +113,8 @@ def document(registry, name, visited=()):
         prefix.append("Accumulate list results using acquired arithmetic and routing.")
     elif program.has_loop:
         prefix.append("Repeat indexed operations over the bytes in a file buffer.")
+    elif bool(program.ruled.any()):
+        prefix.append("Conditionally execute when a stored AND/OR/NOT rule holds; otherwise skip.")
     elif has_guard:
         prefix.append("Execute acquired calls according to stored conditional routing."
                       if prov.get("branch_description_version") == 2

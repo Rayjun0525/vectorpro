@@ -1,0 +1,440 @@
+[
+ {
+  "task": "copy if flag",
+  "seed": 0,
+  "learned": true,
+  "seconds": 0.012447252999947978,
+  "candidates": 13,
+  "unseen_passed": 20,
+  "unseen": 20,
+  "condition": [
+   [
+    "x2"
+   ]
+  ],
+  "reason": null
+ },
+ {
+  "task": "copy if flag",
+  "seed": 1,
+  "learned": true,
+  "seconds": 0.011931386000014754,
+  "candidates": 13,
+  "unseen_passed": 20,
+  "unseen": 20,
+  "condition": [
+   [
+    "x2"
+   ]
+  ],
+  "reason": null
+ },
+ {
+  "task": "copy if flag",
+  "seed": 2,
+  "learned": true,
+  "seconds": 0.011799908000000414,
+  "candidates": 13,
+  "unseen_passed": 20,
+  "unseen": 20,
+  "condition": [
+   [
+    "x2"
+   ]
+  ],
+  "reason": null
+ },
+ {
+  "task": "create directory if absent",
+  "seed": 0,
+  "learned": true,
+  "seconds": 0.009654920000002676,
+  "candidates": 5,
+  "unseen_passed": 20,
+  "unseen": 20,
+  "condition": [
+   [
+    "not path.exists(x0)"
+   ]
+  ],
+  "reason": null
+ },
+ {
+  "task": "create directory if absent",
+  "seed": 1,
+  "learned": true,
+  "seconds": 0.007113559000003988,
+  "candidates": 5,
+  "unseen_passed": 20,
+  "unseen": 20,
+  "condition": [
+   [
+    "not path.exists(x0)"
+   ]
+  ],
+  "reason": null
+ },
+ {
+  "task": "create directory if absent",
+  "seed": 2,
+  "learned": true,
+  "seconds": 0.007169996000015999,
+  "candidates": 5,
+  "unseen_passed": 20,
+  "unseen": 20,
+  "condition": [
+   [
+    "not path.exists(x0)"
+   ]
+  ],
+  "reason": null
+ },
+ {
+  "task": "copy if target absent",
+  "seed": 0,
+  "learned": true,
+  "seconds": 0.011168511999983366,
+  "candidates": 13,
+  "unseen_passed": 20,
+  "unseen": 20,
+  "condition": [
+   [
+    "not path.exists(x1)"
+   ]
+  ],
+  "reason": null
+ },
+ {
+  "task": "copy if target absent",
+  "seed": 1,
+  "learned": true,
+  "seconds": 0.010055942999997569,
+  "candidates": 13,
+  "unseen_passed": 20,
+  "unseen": 20,
+  "condition": [
+   [
+    "not path.exists(x1)"
+   ]
+  ],
+  "reason": null
+ },
+ {
+  "task": "copy if target absent",
+  "seed": 2,
+  "learned": true,
+  "seconds": 0.010797662000015862,
+  "candidates": 13,
+  "unseen_passed": 20,
+  "unseen": 20,
+  "condition": [
+   [
+    "not path.exists(x1)"
+   ]
+  ],
+  "reason": null
+ },
+ {
+  "task": "remove if present",
+  "seed": 0,
+  "learned": true,
+  "seconds": 0.006697212000005948,
+  "candidates": 3,
+  "unseen_passed": 20,
+  "unseen": 20,
+  "condition": [
+   [
+    "path.exists(x0)"
+   ]
+  ],
+  "reason": null
+ },
+ {
+  "task": "remove if present",
+  "seed": 1,
+  "learned": true,
+  "seconds": 0.006499746000031337,
+  "candidates": 3,
+  "unseen_passed": 20,
+  "unseen": 20,
+  "condition": [
+   [
+    "path.exists(x0)"
+   ]
+  ],
+  "reason": null
+ },
+ {
+  "task": "remove if present",
+  "seed": 2,
+  "learned": true,
+  "seconds": 0.006365085000027193,
+  "candidates": 3,
+  "unseen_passed": 20,
+  "unseen": 20,
+  "condition": [
+   [
+    "path.exists(x0)"
+   ]
+  ],
+  "reason": null
+ },
+ {
+  "task": "remove only if backup exists",
+  "seed": 0,
+  "learned": true,
+  "seconds": 0.01667307599996093,
+  "candidates": 4,
+  "unseen_passed": 40,
+  "unseen": 40,
+  "condition": [
+   [
+    "path.exists(x0)",
+    "path.exists(x1)"
+   ]
+  ],
+  "reason": null
+ },
+ {
+  "task": "remove only if backup exists",
+  "seed": 1,
+  "learned": true,
+  "seconds": 0.016981020999992325,
+  "candidates": 4,
+  "unseen_passed": 40,
+  "unseen": 40,
+  "condition": [
+   [
+    "path.exists(x0)",
+    "path.exists(x1)"
+   ]
+  ],
+  "reason": null
+ },
+ {
+  "task": "remove only if backup exists",
+  "seed": 2,
+  "learned": true,
+  "seconds": 0.01659532400003627,
+  "candidates": 4,
+  "unseen_passed": 40,
+  "unseen": 40,
+  "condition": [
+   [
+    "path.exists(x0)",
+    "path.exists(x1)"
+   ]
+  ],
+  "reason": null
+ },
+ {
+  "task": "move if source present and target absent",
+  "seed": 0,
+  "learned": true,
+  "seconds": 0.01803439600001866,
+  "candidates": 7,
+  "unseen_passed": 40,
+  "unseen": 40,
+  "condition": [
+   [
+    "path.exists(x0)",
+    "not path.exists(x1)"
+   ]
+  ],
+  "reason": null
+ },
+ {
+  "task": "move if source present and target absent",
+  "seed": 1,
+  "learned": true,
+  "seconds": 0.018319234999978562,
+  "candidates": 7,
+  "unseen_passed": 40,
+  "unseen": 40,
+  "condition": [
+   [
+    "path.exists(x0)",
+    "not path.exists(x1)"
+   ]
+  ],
+  "reason": null
+ },
+ {
+  "task": "move if source present and target absent",
+  "seed": 2,
+  "learned": true,
+  "seconds": 0.017384555000035107,
+  "candidates": 7,
+  "unseen_passed": 40,
+  "unseen": 40,
+  "condition": [
+   [
+    "path.exists(x0)",
+    "not path.exists(x1)"
+   ]
+  ],
+  "reason": null
+ },
+ {
+  "task": "copy if flag and target absent",
+  "seed": 0,
+  "learned": true,
+  "seconds": 0.021043329999997695,
+  "candidates": 13,
+  "unseen_passed": 40,
+  "unseen": 40,
+  "condition": [
+   [
+    "x2",
+    "not path.exists(x1)"
+   ]
+  ],
+  "reason": null
+ },
+ {
+  "task": "copy if flag and target absent",
+  "seed": 1,
+  "learned": true,
+  "seconds": 0.0195186359999866,
+  "candidates": 13,
+  "unseen_passed": 40,
+  "unseen": 40,
+  "condition": [
+   [
+    "x2",
+    "not path.exists(x1)"
+   ]
+  ],
+  "reason": null
+ },
+ {
+  "task": "copy if flag and target absent",
+  "seed": 2,
+  "learned": true,
+  "seconds": 0.019285851999995884,
+  "candidates": 13,
+  "unseen_passed": 40,
+  "unseen": 40,
+  "condition": [
+   [
+    "x2",
+    "not path.exists(x1)"
+   ]
+  ],
+  "reason": null
+ },
+ {
+  "task": "remove if either flag",
+  "seed": 0,
+  "learned": true,
+  "seconds": 0.011672266999994463,
+  "candidates": 3,
+  "unseen_passed": 40,
+  "unseen": 40,
+  "condition": [
+   [
+    "x1"
+   ],
+   [
+    "x2"
+   ]
+  ],
+  "reason": null
+ },
+ {
+  "task": "remove if either flag",
+  "seed": 1,
+  "learned": true,
+  "seconds": 0.009336647999987235,
+  "candidates": 3,
+  "unseen_passed": 40,
+  "unseen": 40,
+  "condition": [
+   [
+    "x1"
+   ],
+   [
+    "x2"
+   ]
+  ],
+  "reason": null
+ },
+ {
+  "task": "remove if either flag",
+  "seed": 2,
+  "learned": true,
+  "seconds": 0.011132404000022689,
+  "candidates": 3,
+  "unseen_passed": 40,
+  "unseen": 40,
+  "condition": [
+   [
+    "x1"
+   ],
+   [
+    "x2"
+   ]
+  ],
+  "reason": null
+ },
+ {
+  "task": "remove if exactly one flag",
+  "seed": 0,
+  "learned": true,
+  "seconds": 0.010489529999972547,
+  "candidates": 3,
+  "unseen_passed": 40,
+  "unseen": 40,
+  "condition": [
+   [
+    "x1",
+    "not x2"
+   ],
+   [
+    "not x1",
+    "x2"
+   ]
+  ],
+  "reason": null
+ },
+ {
+  "task": "remove if exactly one flag",
+  "seed": 1,
+  "learned": true,
+  "seconds": 0.008852945000001,
+  "candidates": 3,
+  "unseen_passed": 40,
+  "unseen": 40,
+  "condition": [
+   [
+    "x1",
+    "not x2"
+   ],
+   [
+    "not x1",
+    "x2"
+   ]
+  ],
+  "reason": null
+ },
+ {
+  "task": "remove if exactly one flag",
+  "seed": 2,
+  "learned": true,
+  "seconds": 0.010293614999966394,
+  "candidates": 3,
+  "unseen_passed": 40,
+  "unseen": 40,
+  "condition": [
+   [
+    "x1",
+    "not x2"
+   ],
+   [
+    "not x1",
+    "x2"
+   ]
+  ],
+  "reason": null
+ }
+]

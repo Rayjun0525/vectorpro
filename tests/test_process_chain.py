@@ -59,12 +59,12 @@ def test_chain_launch_error_stops_at_failing_stage(acquired, tmp_path, monkeypat
     assert not list(tmp_path.iterdir())
 
 
-def test_branch_only_grammar_preserves_branches_and_old_loop_default():
+def test_branch_only_grammar_excludes_loops_and_old_loop_default():
     instructions = (Instr("update", ("x0",), "t1"),)
-    old = list(control_candidates(instructions, ("value",), ("value",), True))
-    narrow = list(control_candidates(instructions, ("value",), ("value",), True, allow_loops=False))
-    assert {candidate[2] for candidate in old} == {"sequence", "branch", "while"}
-    assert {candidate[2] for candidate in narrow} == {"sequence", "branch"}
+    old = list(control_candidates(instructions, ("value",), ("value",), allow_loops=True))
+    narrow = list(control_candidates(instructions, ("value",), ("value",), allow_loops=False))
+    assert {candidate[2] for candidate in old} == {"sequence", "while"}
+    assert {candidate[2] for candidate in narrow} == {"sequence"}  # guards are inferred separately
     assert [item for item in old if item[2] != "while"] == narrow
     state = copy.deepcopy(guarded_lesson()["state_lesson"])
     assert StateLesson.from_dict(state).branches_only

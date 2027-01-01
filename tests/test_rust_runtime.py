@@ -2,6 +2,7 @@
 
 Build first: (cd runtime && cargo build --release). VECTORPRO_RUN may name another binary.
 """
+from dataclasses import replace
 from http.client import HTTPException
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
@@ -233,6 +234,9 @@ def random_program(rng, registry):
         code.append(Instr(op and op.name, tuple(rng.choice(names) for _ in range(op.plan.arity)) if op else (),
                           rng.choice(names) if op and rng.random() < .9 else None,
                           rng.choice(names) if rng.random() < .5 else None, target(), target(), f"s{i}"))
+        if rng.random() < .3:
+            clause = lambda: tuple((r, rng.random() < .5) for r in rng.sample(names, rng.randint(1, 3)))
+            code[-1] = replace(code[-1], test=None, rules=tuple(clause() for _ in range(rng.randint(1, 3))))
     return arity, assemble(code, names[:arity], registers, rng.choice(names), registry.key_of, rng.choice((0, 0, 1, 2)))
 
 

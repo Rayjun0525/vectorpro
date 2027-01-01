@@ -2,13 +2,14 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
-from itertools import product
+from itertools import chain, product
 import math
 from time import monotonic
 
 from vectorpro.host import HOST_TYPES, MemoryHostContext
 from vectorpro.learning.plan import LearningPlan, OutputWidth
 from vectorpro.learning.buffer_loops import buffer_loop_candidates
+from vectorpro.learning.conditions import rule_candidates
 from vectorpro.learning.list_loops import list_loop_candidates
 from vectorpro.learning.registry import Capability, Registry, program_provenance
 from vectorpro.machine import HALT, NEXT, Instr, assemble
@@ -154,8 +155,8 @@ def evaluate(executable, case: StateExample, lesson: StateLesson) -> bool:
         return False
 
 
-def prefilter_instructions(registry, instructions, registers, output, case, lesson, cancelled):
-    """Generic scalar simulation rejects bad search candidates; tensors recheck survivors.
+def simulate(registry, instructions, registers, case, lesson, cancelled):
+    """Generic scalar simulation in memory: (context, register values) at the end, or None.
 
     No task-name dispatch. Calls, writes and branch routing follow the candidate.
     Native host APIs are never used. This is not the adopted execution backend.
@@ -169,59 +170,87 @@ def prefilter_instructions(registry, instructions, registers, output, case, less
     labels = {ins.label: i for i, ins in enumerate(instructions) if ins.label}
     pc = 0
     mask = (1 << lesson.width) - 1
+    for _ in range(lesson.execution_budget or 20000):
+        if cancelled():
+            return None
+        if pc == len(instructions):
+            return context, values
+        ins = instructions[pc]
+        if ins.op:
+            result = call(registry, ins.op, tuple(values[a] for a in ins.args), context, lesson.width)
+            if result is None:
+                return None
+            if ins.dest is not None:
+                values[ins.dest] = result & mask
+        if ins.rules:
+            flag = any(all(bool(values[name]) == nonzero for name, nonzero in clause) for clause in ins.rules)
+        else:
+            flag = ins.test is None or values[ins.test]
+        target = ins.then if flag else ins.otherwise
+        pc = pc + 1 if target == NEXT else len(instructions) if target == HALT else labels[target]
+    return None
+
+
+def call(registry, name, args, context, width):
+    """One capability on a memory context; None if it fails."""
+    cap = registry.get(name)
     try:
+        if cap.provenance["kind"] == "host":
+            return context.invoke(cap.provenance["operation"], args, width)
         with context.activate():
-            for _ in range(lesson.execution_budget or 20000):
-                if cancelled():
-                    return False
-                if pc == len(instructions):
-                    return (context.files == case.after
-                            and getattr(context, "process_index", 0) == len(case.processes)
-                            and getattr(context, "observation_index", 0) == len(case.observations)
-                            and context.directories == MemoryHostContext.directory_state(case.after, case.after_directories)
-                            and (case.output is None or (bytes(context.buffers[values[output]]) == bytes.fromhex(case.output)
-                                 if lesson.output_type == "buffer" else values[output] == case.output))
-                            and (case.operations is None or tuple(e["operation"] for e in context.events) == case.operations))
-                ins = instructions[pc]
-                if ins.op:
-                    cap = registry.get(ins.op)
-                    args = tuple(values[a] for a in ins.args)
-                    result = (context.invoke(cap.provenance["operation"], args, lesson.width)
-                              if cap.provenance["kind"] == "host" else cap.run([args], lesson.width)[0])
-                    if ins.dest is not None:
-                        values[ins.dest] = result & mask
-                target = ins.then if ins.test is None or values[ins.test] else ins.otherwise
-                pc = pc + 1 if target == NEXT else len(instructions) if target == HALT else labels[target]
+            return cap.run([args], width)[0]
     except (OSError, ValueError, KeyError, IndexError, RuntimeError):
-        return False
-    return False
+        return None
 
 
-def control_candidates(instructions, input_types, result_types, enabled, allow_loops=True):
-    """One structured guard or while region; no operation/task-specific recipes.
+def succeeded(context, values, output, case, lesson):
+    """Whether a simulated end state is exactly the goal of the case."""
+    return (context.files == case.after
+            and getattr(context, "process_index", 0) == len(case.processes)
+            and getattr(context, "observation_index", 0) == len(case.observations)
+            and context.directories == MemoryHostContext.directory_state(case.after, case.after_directories)
+            and (case.output is None or (values[output] in context.buffers
+                 and bytes(context.buffers[values[output]]) == bytes.fromhex(case.output)
+                 if lesson.output_type == "buffer" else values[output] == case.output))
+            and (case.operations is None or tuple(e["operation"] for e in context.events) == case.operations))
+
+
+def prefilter_instructions(registry, instructions, registers, output, case, lesson, cancelled):
+    """Reject bad search candidates by simulation; tensors recheck survivors."""
+    state = simulate(registry, instructions, registers, case, lesson, cancelled)
+    return state is not None and succeeded(*state, output, case, lesson)
+
+
+class Simulator:
+    """``simulate`` bound to one sequence's registers, as condition inference uses it."""
+
+    def __init__(self, registry, registers, lesson, cancelled):
+        self.registry, self.registers, self.lesson, self.cancelled = registry, registers, lesson, cancelled
+
+    def __call__(self, instructions, case):
+        return simulate(self.registry, instructions, self.registers, case, self.lesson, self.cancelled)
+
+    def call(self, name, args, context):
+        return call(self.registry, name, args, context, self.lesson.width)
+
+
+def control_candidates(instructions, input_types, result_types, allow_loops):
+    """The plain sequence, then single while regions; no operation/task-specific recipes.
+
+    Guards are not enumerated here: conditions.rule_candidates infers them from the examples.
 
     A while region feeds a numeric call's result back into one of its numeric
     operands. A pre-test also handles zero iterations. Other results retain
     their register routes. Constants and handles are never feedback targets.
     """
     yield instructions, instructions[-1].dest, "sequence"
-    if not enabled:
+    if not allow_loops:
         return
     size = len(instructions)
     available = {f"x{i}": kind for i, kind in enumerate(input_types)}
     for start in range(size):
         for test, kind in available.items():
             if kind != "value":
-                continue
-            for end in range(start, size):
-                for nonzero in (True, False):
-                    labeled = [replace(ins, label=f"s{i}") for i, ins in enumerate(instructions)]
-                    exit_label = f"s{end + 1}" if end + 1 < size else HALT
-                    guard = Instr(test=test, then=f"s{start}" if nonzero else exit_label,
-                                  otherwise=exit_label if nonzero else f"s{start}")
-                    labeled.insert(start, guard)
-                    yield tuple(labeled), instructions[-1].dest, "branch"
-            if not allow_loops:
                 continue
             for update in range(start, size):
                 if result_types[update] != "value" or test not in instructions[update].args:
@@ -301,7 +330,6 @@ def learn_stateful(registry: Registry, name: str, lesson: StateLesson) -> StateO
             except (ValueError, RuntimeError):
                 return False
 
-        from itertools import chain
         candidates = chain(buffer_loop_candidates(operations, lesson.input_types, lesson.max_steps, step_valid) if lesson.buffer_loops else (),
                            list_loop_candidates(operations, lesson.input_types, lesson.max_steps, step_valid, timed_out,
                                                 lesson.control_flow, lesson.list_reduction) if lesson.list_loops else ())
@@ -335,9 +363,20 @@ def learn_stateful(registry: Registry, name: str, lesson: StateLesson) -> StateO
                     instructions = prefix + (Instr(op, tuple(args), destination),)
                     registers = initial | {f"t{i}": "zero" for i in range(1, depth + 1)}
                     result_types = prefix_types + (result_type,)
-                    for candidate, output, control in control_candidates(
-                            instructions, lesson.input_types, result_types, lesson.control_flow,
-                            allow_loops=not lesson.branches_only):
+                    variants = ((*v, None) for v in control_candidates(
+                        instructions, lesson.input_types, result_types,
+                        lesson.control_flow and not lesson.branches_only))
+                    solved = None
+                    if lesson.control_flow and result_type == lesson.output_type:
+                        simulator = Simulator(registry, registers, lesson, timed_out)
+                        solved = [prefilter_instructions(registry, instructions, registers, destination, case, lesson, timed_out)
+                                  for case in lesson.training]
+                        rules = ((candidate, destination, control, condition) for candidate, control, condition in rule_candidates(
+                            registry, operations, instructions, types, destination, lesson.training, solved,
+                            lesson.max_steps - depth, simulator,
+                            lambda context, values, output, case: succeeded(context, values, output, case, lesson), timed_out))
+                        variants = chain([next(variants)], rules, variants)
+                    for candidate, output, control, condition in variants:
                         if (available | {destination: result_type})[output] != lesson.output_type:
                             continue
                         if timed_out():
@@ -349,8 +388,11 @@ def learn_stateful(registry: Registry, name: str, lesson: StateLesson) -> StateO
                                 and not all(prefilter_instructions(registry, candidate, registers, output,
                                             case, lesson, timed_out) for case in lesson.training)):
                             continue
+                        if control == "sequence" and solved is not None and not all(solved):
+                            continue
+                        used = registers | {ins.dest: "zero" for ins in candidate if ins.dest and ins.dest not in registers}
                         program = assemble(candidate, [f"x{i}" for i in range(plan.arity)],
-                                           registers, output, registry.key_of)
+                                           used, output, registry.key_of)
                         provenance = program_provenance(program, "state example search",
                                                         input_types=list(lesson.input_types),
                                                         output_type=(available | {destination: result_type})[output],
@@ -363,7 +405,7 @@ def learn_stateful(registry: Registry, name: str, lesson: StateLesson) -> StateO
                                 history = [{"strategy": "state search", "steps": depth, "candidates": tried,
                                             "control": control, "tensor_steps": len(candidate),
                                             "training_cases": len(lesson.training), "validation_cases": len(lesson.validation),
-                                            "accepted": True}]
+                                            **({"condition": condition} if condition else {}), "accepted": True}]
                                 capability = Capability(plan, executable, provenance, history)
                                 registry.add(capability)
                                 return StateOutcome(capability, history)

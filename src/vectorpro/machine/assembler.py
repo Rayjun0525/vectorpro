@@ -30,6 +30,7 @@ class Instr:
     then: str = NEXT                # target label, NEXT or HALT
     otherwise: str = NEXT
     label: str | None = None
+    rules: tuple[tuple[tuple[str, bool], ...], ...] = ()  # OR of ANDs of (register, non-zero?)
 
 
 def _one_hot(index: int, size: int) -> torch.Tensor:
@@ -75,7 +76,18 @@ def assemble(
         nt.append(_one_hot(target(ins.then, s), n_steps + 1))
         nf.append(_one_hot(target(ins.otherwise, s), n_steps + 1))
 
+    rules = None
+    if any(ins.rules for ins in instrs):
+        rules = torch.zeros(n_steps, max(len(ins.rules) for ins in instrs), n_regs)
+        for s, ins in enumerate(instrs):
+            for c, clause in enumerate(ins.rules):
+                if not clause or len({name for name, _ in clause}) != len(clause):
+                    raise ValueError("a rule needs distinct registers")
+                for name, nonzero in clause:
+                    rules[s, c, reg[name]] = 1 if nonzero else -1
+
     return VectorProgram(
+        rules=rules,
         keys=torch.stack(keys),
         reads=torch.stack(reads),
         writes=torch.stack(writes),
@@ -145,7 +157,11 @@ def disassemble(program: VectorProgram, resolver: Resolver) -> list[str]:
             text = "(test only)"
         test = int(program.cond[s].argmax())
         t, f = int(program.next_true[s].argmax()), int(program.next_false[s].argmax())
-        if test == n_regs:
+        if program.ruled[s]:
+            clauses = [" and ".join(reg_name(r) + (" != 0" if v > 0 else " == 0") for r, v in enumerate(row) if v)
+                       for row in program.rules[s].tolist() if any(row)]
+            flow = f"; if {' or '.join(f'({c})' for c in clauses)} goto {step_name(t)} else {step_name(f)}"
+        elif test == n_regs:
             flow = "" if t == s + 1 else f"; goto {step_name(t)}"
         else:
             flow = f"; if {reg_name(test)} != 0 goto {step_name(t)} else {step_name(f)}"

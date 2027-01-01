@@ -60,6 +60,7 @@ def run(
     ):
         raise ValueError("effectful programs require a single execution lane")
 
+    ruled = program.ruled.tolist()
     pc = torch.zeros(batch, n_steps + 1)
     pc[:, 0] = 1
     clocks = 0
@@ -81,6 +82,11 @@ def run(
             c = program.cond[s]
             tested = torch.einsum("r,brw->bw", c[:n_regs], r).gt(0.5).any(dim=1)
             flag = tested | bool(c[n_regs] > 0.5)
+            if ruled[s]:
+                rule = program.rules[s]  # (C, R)
+                sign = r.gt(0.5).any(dim=2).float() * 2 - 1  # (B, R): 1 non-zero, -1 zero
+                wanted = rule.abs().sum(dim=1)
+                flag = ((sign @ rule.T == wanted) & (wanted > 0)).any(dim=1)
             new_pc[rows] = torch.where(flag[:, None], program.next_true[s], program.next_false[s])
         pc = new_pc
 

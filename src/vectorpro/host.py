@@ -56,6 +56,11 @@ HOST_TYPES.update({"list.length": (("buffer",), "value"),
                    "text.concat": (("buffer", "buffer"), "buffer"),
                    "json.get": (("buffer", "buffer"), "buffer"),
                    "json.text": (("buffer",), "buffer")})
+READ_ONLY = frozenset({"buffer.new", "buffer.length", "buffer.get", "file.read", "path.exists", "directory.list",
+                       "list.length", "list.get", "list.append", "path.join", "text.concat", "text.ends_with",
+                       "json.get", "json.text", "record.pack", "record.buffer", "record.value", "process.stdout",
+                       "process.stderr", "process.code", "network.body", "network.require_body", "network.status", "network.ok"})
+"""Operations that change no file, directory or existing buffer and start nothing outside."""
 ARITIES.update({name: len(signature[0]) for name, signature in HOST_TYPES.items()})
 
 

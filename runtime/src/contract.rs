@@ -105,6 +105,7 @@ impl<'a> Builder<'a> {
             Some("list-selection") => parts.push("Conditionally execute acquired calls for selected list items.".into()),
             Some("list-reduction") => parts.push("Accumulate list results using acquired arithmetic and routing.".into()),
             _ if p.steps.iter().enumerate().any(|(i, x)| x.yes <= i || x.no <= i) => parts.push("Repeat indexed operations over the bytes in a file buffer.".into()),
+            _ if p.steps.iter().any(|x| !x.rules.is_empty()) => parts.push("Conditionally execute when a stored AND/OR/NOT rule holds; otherwise skip.".into()),
             _ if p.steps.iter().any(|x| x.test.is_some()) => parts.push(if prov("branch_description_version").is_some_and(|v| v.num() == Ok(2.0)) {
                 "Execute acquired calls according to stored conditional routing." } else {
                 "Conditionally execute when a flag is nonzero; otherwise skip." }.into()),

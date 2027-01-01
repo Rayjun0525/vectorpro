@@ -19,6 +19,11 @@ from vectorpro.learning import Capability, Learner, LearnerConfig, LearningPlan,
 from vectorpro.learning.examples import ExampleLesson, Operands, TargetSource
 
 
+def file_version(registry) -> int:
+    """2 when any program has condition rules, so that older executors refuse instead of ignoring them."""
+    return 2 if any("rules" in c.provenance.get("program", {}) for c in registry) else 1
+
+
 @dataclass
 class RequestResult:
     status: str
@@ -275,7 +280,7 @@ class VectorRuntime:
         """Atomically save all capability tensors in one portable data file."""
         path = Path(path)
         path.parent.mkdir(parents=True, exist_ok=True)
-        data = {"format": "vectorpro-runtime", "version": 1, "registry": self.registry.to_data(),
+        data = {"format": "vectorpro-runtime", "version": file_version(self.registry), "registry": self.registry.to_data(),
                 "learning_rng_state": self._rng.getstate(), "contracts": self.contracts()}
         if self._intent_bindings:
             from vectorpro.acquisition import validate_bindings
@@ -323,9 +328,11 @@ class VectorRuntime:
             extras = {k: v for k, v in archive.items() if k not in ("version", "nodes", "bytes", "floats")}
         else:
             data = json.loads(Path(path).read_text(encoding="utf-8"))
-        if data.get("format") != "vectorpro-runtime" or data.get("version") != 1:
+        if data.get("format") != "vectorpro-runtime" or data.get("version") not in (1, 2):
             raise ValueError("unsupported vector runtime file")
         runtime = cls(Registry.from_data(data["registry"]), config, host)
+        if data["version"] != file_version(runtime.registry):
+            raise ValueError("runtime file version does not match its condition rules")
         runtime._tensor_extras = extras
         state = data["learning_rng_state"]
         runtime._rng.setstate((state[0], tuple(state[1]), state[2]))
