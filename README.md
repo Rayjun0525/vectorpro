@@ -489,6 +489,11 @@ ingesting binary execution traces remain future work. The native backend uses
 Python's cross-platform file APIs but has only been tested in the existing
 Linux container.
 
+## Standalone executor
+
+`runtime/` builds `vectorpro-run`, a Rust executable that runs saved program files without Python or
+PyTorch. It never learns or changes the file. Usage, limits and checks: [docs/EXECUTOR.md](docs/EXECUTOR.md).
+
 ## Data-only requests and command-line execution
 
 The runtime also learns from finite JSON input/output examples via

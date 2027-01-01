@@ -1,5 +1,8 @@
 # 테스트와 결과 확인
 
+Rust 독립 실행기와 Python 실행기의 대조 시험은 [EXECUTOR.md](EXECUTOR.md).
+전체464 passed, 1 skipped (133.31초, 4프로세스). 실행기를 먼저 빌드해야 하며 없으면 건너뛴다.
+
 어시스턴트의 고정 해석과 실제Gemma 두 형식/저장텐서 native30개 대조는
 [ASSISTANT_INTERCEPT.md](ASSISTANT_INTERCEPT.md). 관련37 passed (6.77초).
 
