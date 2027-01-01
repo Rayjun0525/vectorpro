@@ -16,6 +16,7 @@
 - [목표 분류 학습·합의·새 독립 평가와 남은 한계](docs/GOAL_ROUTER.md)
 
 - [경로 모델과 열거 탐색의 비교](docs/PATH_MODEL.md)
+- [0/1과 -1/0/1의 비교 실험](docs/TERNARY.md)
 - [독립 실행기 vectorpro-run과 Python 대조 검증](docs/EXECUTOR.md)
 - [Rust 실행기 속도 실험](docs/RUST_RUNTIME.md)
 - [초기모델 명세](docs/INITIAL_MODEL.md)
