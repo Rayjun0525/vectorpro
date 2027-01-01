@@ -1,8 +1,0 @@
-{
-  "passed": false,
-  "response": {
-    "status": "answered",
-    "text": "ask_user",
-    "tools": []
-  }
-}

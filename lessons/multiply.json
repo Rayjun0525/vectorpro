@@ -1,0 +1,13 @@
+{"name": "multiply", "description": "두 수를 곱한다", "inputs": {"a": "int", "b": "int"}, "output": "int",
+  "examples": [
+    {"inputs": {"a": 3, "b": 5}, "output": 15},
+    {"inputs": {"a": 2, "b": 7}, "output": 14},
+    {"inputs": {"a": 0, "b": 4}, "output": 0},
+    {"inputs": {"a": 6, "b": 0}, "output": 0},
+    {"inputs": {"a": 5, "b": 5}, "output": 25},
+    {"inputs": {"a": 9, "b": 12}, "output": 108},
+    {"inputs": {"a": 7, "b": 1}, "output": 7}],
+  "checks": [
+    {"inputs": {"a": 31, "b": 17}, "output": 527},
+    {"inputs": {"a": 100, "b": 23}, "output": 2300},
+    {"inputs": {"a": 4, "b": 44}, "output": 176}]}

@@ -1,0 +1,6 @@
+{"name": "backup", "description": "파일을 .bak으로 복사한다", "inputs": {"file": "path"},
+  "examples": [
+    {"inputs": {"file": "a"}, "before": {"a": "첫 글"}, "after": {"a": "첫 글", "a.bak": "첫 글"}},
+    {"inputs": {"file": "memo.txt"}, "before": {"memo.txt": "둘째"}, "after": {"memo.txt": "둘째", "memo.txt.bak": "둘째"}}],
+  "checks": [
+    {"inputs": {"file": "날짜"}, "before": {"날짜": "셋째"}, "after": {"날짜": "셋째", "날짜.bak": "셋째"}}]}
