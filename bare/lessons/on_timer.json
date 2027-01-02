@@ -1,0 +1,6 @@
+{"name": "on_timer", "description": "시계 신호를 받았다고 알린다", "inputs": {},
+  "examples": [
+    {"inputs": {}, "before": {}, "calls": [{"op": "port.write", "args": [32, 32], "result": 1}]},
+    {"inputs": {}, "before": {"a": "x"}, "calls": [{"op": "port.write", "args": [32, 32], "result": 1}]}],
+  "checks": [
+    {"inputs": {}, "before": {"b": "y", "c": ""}, "calls": [{"op": "port.write", "args": [32, 32], "result": 1}]}]}

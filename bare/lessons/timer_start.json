@@ -1,0 +1,6 @@
+{"name": "timer_start", "description": "시계가 1초에 약 100번 신호를 보내게 한다", "inputs": {},
+  "examples": [
+    {"inputs": {}, "before": {}, "calls": [{"op": "port.write", "args": [67, 54], "result": 1}, {"op": "port.write", "args": [64, 156], "result": 1}, {"op": "port.write", "args": [64, 46], "result": 1}]},
+    {"inputs": {}, "before": {"a": "x"}, "calls": [{"op": "port.write", "args": [67, 54], "result": 1}, {"op": "port.write", "args": [64, 156], "result": 1}, {"op": "port.write", "args": [64, 46], "result": 1}]}],
+  "checks": [
+    {"inputs": {}, "before": {"b": "y", "c": ""}, "calls": [{"op": "port.write", "args": [67, 54], "result": 1}, {"op": "port.write", "args": [64, 156], "result": 1}, {"op": "port.write", "args": [64, 46], "result": 1}]}]}

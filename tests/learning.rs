@@ -76,6 +76,17 @@ fn a_failed_check_becomes_an_example_and_one_must_remain() {
 }
 
 #[test]
+fn trying_again_until_it_succeeds() {
+    let case = |name: &str, tries: usize| {
+        let call = |n: usize| format!(r#"{{"op":"process.run","args":["{name}",""],"result":{{"stdout":"{name}{n}","code":{}}}}}"#, if n + 1 == tries { 0 } else { n + 1 });
+        format!(r#"{{"inputs":{{"request":"{name}"}},"after":{{"out":"{name}{}"}},"calls":[{}]}}"#, tries - 1, (0..tries).map(call).collect::<Vec<_>>().join(","))
+    };
+    let l = Lesson::parse(&format!(r#"{{"name":"retry","inputs":{{"request":"bytes"}},"examples":[{},{},{}],"checks":[{},{}]}}"#, case("a", 1), case("bc", 3), case("d", 2), case("ef", 6), case("g", 1))).unwrap();
+    let m = learned(&l, &Module::default(), 5).unwrap();
+    assert!(l.checks.iter().all(|c| c.verdict(&m, 1000) == Ok(())));
+}
+
+#[test]
 fn a_learned_function_that_changes_files_is_used_by_another() {
     let names = ["ab", "cdef", "ghi", "jk", "lmnop"];
     let bak = |n: &str| format!(r#"{{"inputs":{{"f":"{n}"}},"before":{{"{n}":"{n}{n}"}},"after":{{"{n}":"{n}{n}","{n}.bak":"{n}{n}"}}}}"#);

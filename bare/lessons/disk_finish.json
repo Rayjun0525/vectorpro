@@ -1,0 +1,8 @@
+{"name": "disk_finish", "description": "쓴 내용을 디스크에 남기고 끝날 때까지 기다린다", "inputs": {}, "uses": ["bit_7"],
+  "examples": [
+    {"inputs": {}, "calls": [{"op": "port.write", "args": [503, 231], "result": 1}, {"op": "port.read", "args": [503], "result": 128}, {"op": "port.read", "args": [503], "result": 208}, {"op": "port.read", "args": [503], "result": 80}]},
+    {"inputs": {}, "calls": [{"op": "port.write", "args": [503, 231], "result": 1}, {"op": "port.read", "args": [503], "result": 80}]},
+    {"inputs": {}, "calls": [{"op": "port.write", "args": [503, 231], "result": 1}, {"op": "port.read", "args": [503], "result": 208}, {"op": "port.read", "args": [503], "result": 192}, {"op": "port.read", "args": [503], "result": 128}, {"op": "port.read", "args": [503], "result": 128}, {"op": "port.read", "args": [503], "result": 208}, {"op": "port.read", "args": [503], "result": 80}]}],
+  "checks": [
+    {"inputs": {}, "calls": [{"op": "port.write", "args": [503, 231], "result": 1}, {"op": "port.read", "args": [503], "result": 128}, {"op": "port.read", "args": [503], "result": 192}, {"op": "port.read", "args": [503], "result": 208}, {"op": "port.read", "args": [503], "result": 80}]},
+    {"inputs": {}, "calls": [{"op": "port.write", "args": [503, 231], "result": 1}, {"op": "port.read", "args": [503], "result": 208}, {"op": "port.read", "args": [503], "result": 80}]}]}

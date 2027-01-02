@@ -1,0 +1,7 @@
+{"name": "disk_get", "description": "디스크에서 두 바이트를 받는다", "inputs": {}, "output": "int",
+  "examples": [
+    {"inputs": {}, "calls": [{"op": "port.read_word", "args": [496], "result": 25966}], "output": 25966},
+    {"inputs": {}, "calls": [{"op": "port.read_word", "args": [496], "result": 0}], "output": 0}],
+  "checks": [
+    {"inputs": {}, "calls": [{"op": "port.read_word", "args": [496], "result": 513}], "output": 513},
+    {"inputs": {}, "calls": [{"op": "port.read_word", "args": [496], "result": 65535}], "output": 65535}]}

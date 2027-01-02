@@ -99,7 +99,7 @@ fn plans(lesson: &Lesson, examples: &[Case], library: &Module, until: Instant, d
         cases.iter().all(|c| examples[*c].passes(&m, FUEL)).then_some(body)
     };
     for depth in 1..=deepest {
-        let mut pool = Pool::new(examples.iter().enumerate().map(|(w, c)| Lane { world: w, inputs: c.inputs.clone(), item: None }).collect(), 0);
+        let mut pool = Pool::new(examples.iter().enumerate().map(|(w, c)| Lane { world: w, inputs: c.inputs.clone(), item: None }).collect(), 0, 0);
         for (i, (_, t)) in lesson.inputs.iter().enumerate() {
             pool.add(E::Input(i).into(), *t, examples.iter().map(|c| Some(c.inputs[i].clone())).collect(), 0);
         }
@@ -155,7 +155,7 @@ fn split(n: usize, solve: &dyn Fn(&[usize]) -> Option<Plan>, late: &dyn Fn() -> 
 /// Joins the plans of all groups behind conditions that tell their cases apart.
 fn join(p: &Problem, pool: &Pool, worlds: &[Memory], depth: u32, groups: &[Group]) -> Option<Block> {
     // Plans that begin with the same outside calls may decide after them, for example on an exit code.
-    let calls = |plan: &Plan| plan.items.iter().enumerate().filter(|(_, i)| matches!(i, Item::Outside(..))).map(|(i, _)| i + 1).collect::<Vec<_>>();
+    let calls = |plan: &Plan| plan.items.iter().enumerate().filter(|(_, i)| matches!(i, Item::Outside(..) | Item::Wait(..))).map(|(i, _)| i + 1).collect::<Vec<_>>();
     let shared: Vec<usize> = [0].into_iter().chain(calls(&groups[0].1)).filter(|k| groups.iter().all(|g| g.1.items.get(..*k) == groups[0].1.items.get(..*k))).collect();
     for k in shared.into_iter().rev() {
         let prefix = &groups[0].1.items[..k];
@@ -165,8 +165,9 @@ fn join(p: &Problem, pool: &Pool, worlds: &[Memory], depth: u32, groups: &[Group
             let now: &Pool = pools.last().unwrap_or(pool);
             match item {
                 Item::Do(a) => perform(p, &View::new(now, (0..now.lanes.len()).collect()), a, &[], &worlds).map(|w| worlds = w).is_some(),
-                Item::Outside(..) | Item::Look => {
-                    let call = if let Item::Outside(o, _) = item { Some(*o) } else { None };
+                Item::Outside(..) | Item::Wait(..) | Item::Look => {
+                    if matches!(item, Item::Wait(..)) { for w in &mut worlds { w.used += plan::repeats(w).saturating_sub(1); } }
+                    let call = if let Item::Outside(o, _) | Item::Wait(o, ..) = item { Some(*o) } else { None };
                     let next = plan::advance(p, now, &mut worlds, call, depth);
                     pools.push(next);
                     true

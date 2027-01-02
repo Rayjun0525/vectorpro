@@ -7,6 +7,14 @@ publish = false
 
 [workspace]
 
+[[bin]]
+name = "bare"
+path = "src/main.rs"
+
+[[bin]]
+name = "tasks"
+path = "src/tasks.rs"
+
 [dependencies]
 tensorpro = { path = "..", default-features = false }
 

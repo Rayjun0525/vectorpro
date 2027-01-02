@@ -1,0 +1,10 @@
+1. Waiting: press a key
+   key 30, after asking more than 100 times: true
+2. Signals: press a key
+   key 30 came as a signal; the timer gave signals meanwhile: true
+3. Turns: three tasks, a new turn at every timer signal
+   ABCABCABCABC
+4. Memory: writing works
+   after lock_memory: writing CPU refuses it
+   after unlock_memory: still holds 7, writing works
+5. Disk: holds "written before the restart"

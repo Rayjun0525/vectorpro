@@ -1,0 +1,9 @@
+{"name": "unlock_memory", "description": "잠근 메모리 쪽을 다시 연다", "inputs": {"table": "int", "page": "int"}, "uses": ["add", "times_8", "set_bit_0"],
+  "examples": [
+    {"inputs": {"table": 1114112, "page": 3}, "calls": [{"op": "memory.read", "args": [1114136], "result": 130}, {"op": "memory.write", "args": [1114136, 131], "result": 1}, {"op": "cpu.read", "args": ["cr3"], "result": 1105920}, {"op": "cpu.write", "args": ["cr3", 1105920], "result": 1}]},
+    {"inputs": {"table": 1179648, "page": 100}, "calls": [{"op": "memory.read", "args": [1180448], "result": 226}, {"op": "memory.write", "args": [1180448, 227], "result": 1}, {"op": "cpu.read", "args": ["cr3"], "result": 1155072}, {"op": "cpu.write", "args": ["cr3", 1155072], "result": 1}]},
+    {"inputs": {"table": 2113536, "page": 0}, "calls": [{"op": "memory.read", "args": [2113536], "result": 162}, {"op": "memory.write", "args": [2113536, 163], "result": 1}, {"op": "cpu.read", "args": ["cr3"], "result": 4096}, {"op": "cpu.write", "args": ["cr3", 4096], "result": 1}]},
+    {"inputs": {"table": 1114112, "page": 511}, "calls": [{"op": "memory.read", "args": [1118200], "result": 130}, {"op": "memory.write", "args": [1118200, 131], "result": 1}, {"op": "cpu.read", "args": ["cr3"], "result": 1110016}, {"op": "cpu.write", "args": ["cr3", 1110016], "result": 1}]}],
+  "checks": [
+    {"inputs": {"table": 3346432, "page": 77}, "calls": [{"op": "memory.read", "args": [3347048], "result": 134}, {"op": "memory.write", "args": [3347048, 135], "result": 1}, {"op": "cpu.read", "args": ["cr3"], "result": 1105920}, {"op": "cpu.write", "args": ["cr3", 1105920], "result": 1}]},
+    {"inputs": {"table": 1179648, "page": 8}, "calls": [{"op": "memory.read", "args": [1179712], "result": 230}, {"op": "memory.write", "args": [1179712, 231], "result": 1}, {"op": "cpu.read", "args": ["cr3"], "result": 20480}, {"op": "cpu.write", "args": ["cr3", 20480], "result": 1}]}]}

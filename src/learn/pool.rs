@@ -16,7 +16,7 @@ pub type X = Rc<E>;
 pub enum E {
     Input(usize),
     Const(Value),
-    /// The current list item (or byte) of a loop, and its position.
+    /// The current list item (or byte) of a loop, or the latest answer while waiting, and its position.
     Item,
     Index,
     /// `stage` counts the outside calls made before a world-reading call; 0 for pure calls.
@@ -48,7 +48,9 @@ pub struct Lane { pub world: usize, pub inputs: Vec<Value>, pub item: Option<(Va
 #[derive(Clone)]
 pub struct Entry { pub x: X, pub ty: Type, pub vals: Vec<Option<Value>>, pub cost: u32 }
 
-pub struct Pool { pub lanes: Vec<Lane>, pub entries: Vec<Entry>, seen: HashMap<(Option<Type>, Vec<Option<Value>>), usize>, pub stage: u8 }
+pub struct Pool { pub lanes: Vec<Lane>, pub entries: Vec<Entry>, seen: HashMap<(Option<Type>, Vec<Option<Value>>), usize>, pub stage: u8,
+    /// Outside calls so far; the next result is `E::Outside` of this number.
+    pub outside: usize }
 
 pub const MAX_ENTRIES: usize = 3000;
 /// A fixed text costs more than a computed one, and more the longer it is.
@@ -59,7 +61,7 @@ fn class(t: Type) -> Option<Type> { if matches!(t, Type::Path | Type::Bytes) { N
 pub fn is_text(t: Type) -> bool { matches!(t, Type::Path | Type::Bytes) }
 
 impl Pool {
-    pub fn new(lanes: Vec<Lane>, stage: u8) -> Pool { Pool { lanes, entries: vec![], seen: HashMap::new(), stage } }
+    pub fn new(lanes: Vec<Lane>, stage: u8, outside: usize) -> Pool { Pool { lanes, entries: vec![], seen: HashMap::new(), stage, outside } }
 
     pub fn add(&mut self, x: X, ty: Type, vals: Vec<Option<Value>>, cost: u32) -> bool {
         if vals.iter().all(Option::is_none) { return false; }

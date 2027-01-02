@@ -22,6 +22,8 @@ pub struct Loop { pub over: X, pub bytes: bool, pub when: Facts, pub body: Vec<A
 pub enum Item {
     Do(Act),
     Outside(usize, Vec<X>),
+    /// The same outside call again and again, until its result, `E::Item`, fits.
+    Wait(usize, Vec<X>, Facts),
     Loop(Loop),
     /// Files changed, and what they now contain matters from here on.
     Look,
@@ -95,7 +97,11 @@ fn search_from(p: &Problem, view: &View, worlds: &[Memory], depth: u32, looping:
         // A process or network call comes next whenever its inputs are known.
         if looping.is_none() {
             if let Some((o, args)) = outside(view, &active, &node.worlds) {
-                if let Some(plan) = continue_with(p, view, &active, &node, Some((o, &args)), depth, looks) { return Some(plan); }
+                if let Some((worlds, until)) = wait(p, &active, &node.worlds, o) {
+                    let after = Node { worlds, ..node.clone() };
+                    if let Some(plan) = continue_with(p, view, &active, &after, Item::Wait(o, args.clone(), until), depth, looks) { return Some(plan); }
+                }
+                if let Some(plan) = continue_with(p, view, &active, &node, Item::Outside(o, args), depth, looks) { return Some(plan); }
             }
         }
         let mut next = vec![];
@@ -120,7 +126,7 @@ fn search_from(p: &Problem, view: &View, worlds: &[Memory], depth: u32, looping:
     if looping.is_some() || looks == 0 { return None; }
     let mut far: Vec<&Node> = nodes[1..].iter().filter(|n| best.get(&(active.iter().map(|w| n.worlds[*w].files.clone()).collect::<Vec<_>>(), 0)) == Some(&n.g)).collect();
     far.sort_by_key(|n| (distance(&n.worlds), n.g));
-    far.into_iter().take(12).find_map(|n| if p.late() { None } else { continue_with(p, view, &active, n, None, depth, looks - 1) })
+    far.into_iter().take(12).find_map(|n| if p.late() { None } else { continue_with(p, view, &active, n, Item::Look, depth, looks - 1) })
 }
 
 fn unroll(plan: &Option<Rc<Link>>, looping: Option<&Looping>, output: Option<X>) -> Plan {
@@ -175,11 +181,42 @@ fn outside(view: &View, active: &[usize], worlds: &[Memory]) -> Option<(usize, V
     Some((o, args))
 }
 
+/// How many times in a row the next observed call was made with the same inputs.
+pub fn repeats(w: &Memory) -> usize {
+    let Some(first) = w.observed.get(w.used) else { return 0 };
+    w.observed[w.used..].iter().take_while(|o| o.op == first.op && o.args == first.args).count()
+}
+
+/// If the cases repeat the next call a different number of times: the worlds before the last time,
+/// and what tells the last result from the earlier ones.
+fn wait(p: &Problem, active: &[usize], worlds: &[Memory], o: usize) -> Option<(Vec<Memory>, Facts)> {
+    let counts: Vec<usize> = active.iter().map(|w| repeats(&worlds[*w])).collect();
+    if counts.windows(2).all(|c| c[0] == c[1]) || counts.iter().sum::<usize>() > MAX_CASES { return None; }
+    let (mut last, mut lanes, mut vals) = (vec![], vec![], vec![]);
+    let mut after = worlds.to_vec();
+    for (w, n) in active.iter().zip(&counts) {
+        for i in 0..*n {
+            let call = &worlds[*w].observed[worlds[*w].used + i];
+            if i + 1 < *n && call.after.is_some() { return None; }
+            last.push(i + 1 == *n);
+            lanes.push(Lane { world: *w, inputs: vec![], item: None });
+            vals.push(seen(&call.result, ops::OPS[o].output));
+        }
+        after[*w].used += n - 1;
+    }
+    let mut pool = Pool::new(lanes, 0, 0);
+    pool.add(Rc::new(E::Item), ops::OPS[o].output, vals, 0);
+    pool.grow(p.module, worlds, &p.goals, 1, &|| p.late());
+    let n = last.len();
+    let known: Vec<_> = facts(&View::new(&pool, (0..n).collect())).into_iter()
+        .filter(|f| !f.0.any(&|e| matches!(e, E::Call(c, ..) if p.module.touch(*c) != Touch::Nothing))).collect();
+    let run = Mask::of(|k| last[k], n);
+    Some((after, rule(&known, run, Mask::of(|_| true, n).without(&run))?))
+}
+
 /// Knowledge after an outside call, or after a new look: what was known before plus what is new.
 pub fn advance(p: &Problem, pool: &Pool, worlds: &mut [Memory], o: Option<usize>, depth: u32) -> Pool {
-    // Results equal to something known get no entry of their own, so the calls are counted, not the entries.
-    let count = pool.lanes.first().map_or(0, |l| worlds[l.world].used);
-    let mut next = Pool::new(pool.lanes.clone(), pool.stage + 1);
+    let mut next = Pool::new(pool.lanes.clone(), pool.stage + 1, pool.outside + o.is_some() as usize);
     for e in pool.entries.iter().filter(|e| e.cost <= 1).take(300) { next.add(e.x.clone(), e.ty, e.vals.clone(), 0); }
     if let Some(o) = o {
         let vals = pool.lanes.iter().map(|l| {
@@ -187,25 +224,26 @@ pub fn advance(p: &Problem, pool: &Pool, worlds: &mut [Memory], o: Option<usize>
             let call = w.observed.get(w.used).filter(|x| x.op == ops::OPS[o].name)?.clone();
             w.outside(&call.op, &call.args.iter().map(|a| &a[..]).collect::<Vec<_>>()).ok().and_then(|r| seen(&r, ops::OPS[o].output))
         }).collect();
-        next.add(Rc::new(E::Outside(count)), ops::OPS[o].output, vals, 0);
+        next.add(Rc::new(E::Outside(pool.outside)), ops::OPS[o].output, vals, 0);
     }
     next.grow(p.module, worlds, &p.goals, depth, &|| p.late());
     next
 }
 
-fn continue_with(p: &Problem, view: &View, active: &[usize], node: &Node, call: Option<(usize, &[X])>, depth: u32, looks: u32) -> Option<Plan> {
+fn continue_with(p: &Problem, view: &View, active: &[usize], node: &Node, item: Item, depth: u32, looks: u32) -> Option<Plan> {
     let mut worlds = node.worlds.clone();
     // Only this plan's cases got here; others keep their state and lose nothing.
     let lanes: Vec<Lane> = view.pool.lanes.iter().filter(|l| active.contains(&l.world)).cloned().collect();
-    let mut narrow = Pool::new(lanes, view.pool.stage);
+    let mut narrow = Pool::new(lanes, view.pool.stage, view.pool.outside);
     for e in &view.pool.entries {
         let vals = e.vals.iter().zip(&view.pool.lanes).filter(|(_, l)| active.contains(&l.world)).map(|(v, _)| v.clone()).collect();
         narrow.add(e.x.clone(), e.ty, vals, e.cost);
     }
-    let pool = advance(p, &narrow, &mut worlds, call.map(|c| c.0), depth);
+    let call = if let Item::Outside(o, _) | Item::Wait(o, ..) = &item { Some(*o) } else { None };
+    let pool = advance(p, &narrow, &mut worlds, call, depth);
     let rest = search_from(p, &View::new(&pool, (0..pool.lanes.len()).collect()), &worlds, depth, None, looks)?;
     let mut plan = unroll(&node.plan, None, rest.output);
-    plan.items.push(call.map_or(Item::Look, |(o, args)| Item::Outside(o, args.to_vec())));
+    plan.items.push(item);
     plan.items.extend(rest.items);
     Some(plan)
 }
@@ -341,7 +379,7 @@ pub fn search_loops(p: &Problem, view: &View, worlds: &[Memory], depth: u32, acc
             }
         }
         if lanes.is_empty() || lanes.len() > MAX_CASES { continue; }
-        let mut pool = Pool::new(lanes, view.pool.stage);
+        let mut pool = Pool::new(lanes, view.pool.stage, view.pool.outside);
         let items = |f: &dyn Fn(&(Value, i64)) -> Value| pool.lanes.iter().map(|l| Some(f(l.item.as_ref().unwrap()))).collect::<Vec<_>>();
         let (item, index) = (items(&|i| i.0.clone()), items(&|i| Value::Int(i.1)));
         pool.add(Rc::new(E::Item), if bytes { Type::Int } else { Type::Bytes }, item, 0);

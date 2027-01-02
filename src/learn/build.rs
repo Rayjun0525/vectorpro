@@ -104,6 +104,21 @@ impl<'a> Builder<'a> {
                     stage += 1;
                     self.read_first(uses.iter(), stage, false, &mut scope);
                 }
+                Item::Wait(o, args, until) => {
+                    let args = args.iter().map(|a| self.eval(a, &mut scope)).collect();
+                    let (r, top, out) = (self.register(None), self.label(), self.label());
+                    self.place(top);
+                    self.call(Callee::Op(*o), args, Some(r));
+                    let mut inner = scope.clone();
+                    inner.insert(E::Item.into(), r);
+                    let rules = self.rules(until, &mut inner);
+                    self.branch(rules, out, top);
+                    self.place(out);
+                    let n = scope.keys().filter(|x| matches!(&***x, E::Outside(_))).count();
+                    scope.insert(E::Outside(n).into(), r);
+                    stage += 1;
+                    self.read_first(uses.iter(), stage, false, &mut scope);
+                }
                 Item::Loop(l) => self.repeat(l, &mut scope, stage),
                 Item::Look => { stage += 1; self.read_first(uses.iter(), stage, false, &mut scope); }
             }
@@ -197,7 +212,7 @@ fn fixed(x: &X, out: &mut Vec<X>) {
 fn used(b: &Block, out: &mut Vec<X>) {
     for i in &b.items {
         match i {
-            Item::Do((_, a)) | Item::Outside(_, a) => out.extend(a.iter().cloned()),
+            Item::Do((_, a)) | Item::Outside(_, a) | Item::Wait(_, a, _) => out.extend(a.iter().cloned()),
             Item::Look => {}
             Item::Loop(l) => {
                 out.push(l.over.clone());
@@ -210,7 +225,7 @@ fn used(b: &Block, out: &mut Vec<X>) {
         End::If(when, yes, no) => {
             out.extend(when.iter().flatten().map(|f| f.0.clone()));
             // A branch reads its own values when it starts, unless something outside happened before.
-            if b.items.iter().any(|i| matches!(i, Item::Outside(..))) { used(yes, out); used(no, out); }
+            if b.items.iter().any(|i| matches!(i, Item::Outside(..) | Item::Wait(..))) { used(yes, out); used(no, out); }
         }
     }
 }

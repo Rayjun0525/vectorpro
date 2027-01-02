@@ -1,0 +1,22 @@
+{"name": "next_turn", "description": "다음 차례의 번호. 마지막이면 0으로 돌아간다", "inputs": {"now": "int", "count": "int"}, "output": "int", "uses": ["same"],
+  "examples": [
+    {"inputs": {"now": 0, "count": 1}, "output": 0},
+    {"inputs": {"now": 0, "count": 2}, "output": 1},
+    {"inputs": {"now": 1, "count": 2}, "output": 0},
+    {"inputs": {"now": 0, "count": 3}, "output": 1},
+    {"inputs": {"now": 1, "count": 3}, "output": 2},
+    {"inputs": {"now": 2, "count": 3}, "output": 0},
+    {"inputs": {"now": 0, "count": 4}, "output": 1},
+    {"inputs": {"now": 1, "count": 4}, "output": 2},
+    {"inputs": {"now": 2, "count": 4}, "output": 3},
+    {"inputs": {"now": 3, "count": 4}, "output": 0},
+    {"inputs": {"now": 0, "count": 5}, "output": 1},
+    {"inputs": {"now": 1, "count": 5}, "output": 2},
+    {"inputs": {"now": 2, "count": 5}, "output": 3},
+    {"inputs": {"now": 3, "count": 5}, "output": 4},
+    {"inputs": {"now": 4, "count": 5}, "output": 0}],
+  "checks": [
+    {"inputs": {"now": 6, "count": 7}, "output": 0},
+    {"inputs": {"now": 7, "count": 9}, "output": 8},
+    {"inputs": {"now": 99, "count": 100}, "output": 0},
+    {"inputs": {"now": 41, "count": 100}, "output": 42}]}

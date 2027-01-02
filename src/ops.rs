@@ -42,7 +42,7 @@ use Touch::*;
 use Type::*;
 const fn op(name: &'static str, inputs: &'static [Type], output: Type, touch: Touch, about: &'static str) -> Op { Op { name, inputs, output, touch, about } }
 
-pub static OPS: [Op; 44] = [
+pub static OPS: [Op; 46] = [
     op("buffer.new", &[Int], Bytes, Nothing, "zero bytes of the given length"),
     op("buffer.length", &[Bytes], Int, Nothing, "number of bytes"),
     op("buffer.get", &[Bytes, Int], Int, Nothing, "one byte by position"),
@@ -80,6 +80,8 @@ pub static OPS: [Op; 44] = [
     op("system.info", &[Bytes], Bytes, Outside, "platform, machine, cpu_count, cwd or pid, as JSON"),
     op("port.read", &[Int], Int, Outside, "one byte from a device port; only without an operating system"),
     op("port.write", &[Int, Int], Int, Outside, "send one byte to a device port; only without an operating system"),
+    op("port.read_word", &[Int], Int, Outside, "two bytes from a device port; only without an operating system"),
+    op("port.write_word", &[Int, Int], Int, Outside, "send two bytes to a device port; only without an operating system"),
     op("memory.read", &[Int], Int, Outside, "one byte of physical memory; only without an operating system"),
     op("memory.write", &[Int, Int], Int, Outside, "set one byte of physical memory; only without an operating system"),
     op("cpu.read", &[Bytes], Int, Outside, "a control register of the CPU; only without an operating system"),
@@ -196,7 +198,7 @@ fn perform(op: &str, mut x: Vec<Value>, world: &mut dyn World) -> Res<Value> {
             let args = x.iter().map(|v| v.data().map(|d| &d[..])).collect::<Res<Vec<_>>>()?;
             world.outside(op, &args)?
         }
-        "port.read" | "port.write" | "memory.read" | "memory.write" | "cpu.read" | "cpu.write" => {
+        "port.read" | "port.write" | "port.read_word" | "port.write_word" | "memory.read" | "memory.write" | "cpu.read" | "cpu.write" => {
             // Numbers travel as decimal text, like every other observed value.
             let args = x.iter().map(|v| match v { Value::Int(v) => v.to_string().into_bytes(), Value::Bytes(b) => b.to_vec() }).collect::<Vec<_>>();
             let result = world.outside(op, &args.iter().map(|a| &a[..]).collect::<Vec<_>>())?;

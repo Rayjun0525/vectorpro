@@ -63,6 +63,24 @@ refused:
     add qword ptr [rsp], 2
     iretq
 
+# Exception 14: the access was not allowed by the page table. Its two-byte instruction is skipped too.
+.global protected
+protected:
+    mov byte ptr [PROTECTED], 1
+    add rsp, 8
+    add qword ptr [rsp], 2
+    iretq
+
+# Signals from devices are only noted here; learned programs answer them.
+.global timer
+timer:
+    mov byte ptr [TIMER], 1
+    iretq
+.global key
+key:
+    mov byte ptr [KEY], 1
+    iretq
+
 .global broken
 broken:
     mov al, 33
@@ -81,6 +99,7 @@ gdt_pointer: .short 23
 .align 4096
 level4: .skip 4096
 level3: .skip 4096
+.global level2
 level2: .skip 16384
 stack: .skip 1048576
 stack_end:

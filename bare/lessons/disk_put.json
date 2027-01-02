@@ -1,0 +1,7 @@
+{"name": "disk_put", "description": "디스크로 두 바이트를 보낸다", "inputs": {"word": "int"},
+  "examples": [
+    {"inputs": {"word": 25966}, "calls": [{"op": "port.write_word", "args": [496, 25966], "result": 1}]},
+    {"inputs": {"word": 0}, "calls": [{"op": "port.write_word", "args": [496, 0], "result": 1}]}],
+  "checks": [
+    {"inputs": {"word": 513}, "calls": [{"op": "port.write_word", "args": [496, 513], "result": 1}]},
+    {"inputs": {"word": 65535}, "calls": [{"op": "port.write_word", "args": [496, 65535], "result": 1}]}]}

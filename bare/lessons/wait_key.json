@@ -1,0 +1,9 @@
+{"name": "wait_key", "description": "키가 눌릴 때까지 기다렸다가 그 번호를 읽는다", "inputs": {}, "output": "int", "uses": ["bit_0"],
+  "examples": [
+    {"inputs": {}, "calls": [{"op": "port.read", "args": [100], "result": 16}, {"op": "port.read", "args": [100], "result": 16}, {"op": "port.read", "args": [100], "result": 28}, {"op": "port.read", "args": [100], "result": 21}, {"op": "port.read", "args": [96], "result": 30}], "output": 30},
+    {"inputs": {}, "calls": [{"op": "port.read", "args": [100], "result": 29}, {"op": "port.read", "args": [96], "result": 48}], "output": 48},
+    {"inputs": {}, "calls": [{"op": "port.read", "args": [100], "result": 28}, {"op": "port.read", "args": [100], "result": 24}, {"op": "port.read", "args": [100], "result": 28}, {"op": "port.read", "args": [100], "result": 16}, {"op": "port.read", "args": [100], "result": 20}, {"op": "port.read", "args": [100], "result": 29}, {"op": "port.read", "args": [96], "result": 158}], "output": 158},
+    {"inputs": {}, "calls": [{"op": "port.read", "args": [100], "result": 20}, {"op": "port.read", "args": [100], "result": 25}, {"op": "port.read", "args": [96], "result": 35}], "output": 35}],
+  "checks": [
+    {"inputs": {}, "calls": [{"op": "port.read", "args": [100], "result": 28}, {"op": "port.read", "args": [100], "result": 24}, {"op": "port.read", "args": [100], "result": 28}, {"op": "port.read", "args": [100], "result": 24}, {"op": "port.read", "args": [100], "result": 20}, {"op": "port.read", "args": [100], "result": 16}, {"op": "port.read", "args": [100], "result": 24}, {"op": "port.read", "args": [100], "result": 21}, {"op": "port.read", "args": [96], "result": 23}], "output": 23},
+    {"inputs": {}, "calls": [{"op": "port.read", "args": [100], "result": 24}, {"op": "port.read", "args": [100], "result": 28}, {"op": "port.read", "args": [100], "result": 29}, {"op": "port.read", "args": [96], "result": 16}], "output": 16}]}

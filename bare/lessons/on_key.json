@@ -1,0 +1,7 @@
+{"name": "on_key", "description": "키보드 신호가 오면 키 번호를 읽고, 받았다고 알린다", "inputs": {}, "output": "int",
+  "examples": [
+    {"inputs": {}, "calls": [{"op": "port.read", "args": [96], "result": 30}, {"op": "port.write", "args": [32, 32], "result": 1}], "output": 30},
+    {"inputs": {}, "calls": [{"op": "port.read", "args": [96], "result": 158}, {"op": "port.write", "args": [32, 32], "result": 1}], "output": 158}],
+  "checks": [
+    {"inputs": {}, "calls": [{"op": "port.read", "args": [96], "result": 48}, {"op": "port.write", "args": [32, 32], "result": 1}], "output": 48},
+    {"inputs": {}, "calls": [{"op": "port.read", "args": [96], "result": 35}, {"op": "port.write", "args": [32, 32], "result": 1}], "output": 35}]}

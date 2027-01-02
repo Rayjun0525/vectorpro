@@ -37,7 +37,12 @@ fn hardware_lessons() {
     learn("../bare/lessons/fpu_off", &[&set]);
     learn("../bare/lessons/fpu_on", &[&learn("../bare/lessons/clear_bit_3", &[])]);
     learn("../bare/lessons/screen_put", &[&learn("add", &[]), &learn("double", &[])]);
-    for n in ["serial_put", "clock_read", "reset"] { learn(&format!("../bare/lessons/{n}"), &[]); }
+    let bits: Vec<Module> = ["bit_0", "bit_3", "bit_7"].map(|n| learn(&format!("../bare/lessons/{n}"), &[])).into();
+    for n in ["wait_key", "disk_read", "disk_write", "disk_finish"] {
+        let m = learn(&format!("../bare/lessons/{n}"), &bits.iter().collect::<Vec<_>>());
+        assert!(m.functions.len() > 1, "waiting for a bit needs a test of that bit\n{}", m.show(m.functions.len() - 1));
+    }
+    for n in ["serial_put", "clock_read", "signals_on", "on_key", "reset"] { learn(&format!("../bare/lessons/{n}"), &[]); }
 }
 
 #[test]
