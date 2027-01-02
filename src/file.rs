@@ -3,12 +3,15 @@
 //! Layout: "TPRO", format version (1 byte), header length (4 bytes, little endian), header,
 //! all tensor values in header order at two bits each (00 = 0, 01 = 1, 10 = -1), SHA-256 of
 //! everything before it. The hash finds damage; it does not prove who made the file.
+#[cfg(not(feature = "std"))]
+use crate::base::*;
 use crate::cell::{Cell, Row, MAX_INPUTS, MAX_STATES};
 use crate::json::{obj, s, utf8, Json};
 use crate::ops::{self, Type, Value, OPS};
 use crate::program::{Body, Callee, Function, Module, Program, Step};
 use crate::Res;
 use sha2::{Digest, Sha256};
+#[cfg(feature = "std")]
 use std::path::Path;
 
 const MAGIC: &[u8] = b"TPRO\x01";
@@ -275,12 +278,15 @@ pub fn decode(data: &[u8]) -> Res<Module> {
     Ok(m)
 }
 
+#[cfg(feature = "std")]
 pub fn load(path: &Path) -> Res<Module> {
     std::fs::read(path).map_err(|e| e.to_string()).and_then(|d| decode(&d)).map_err(|e| format!("{}: {e}", path.display()))
 }
 
+#[cfg(feature = "std")]
 pub fn save(m: &Module, path: &Path) -> Res<()> { replace(path, &encode(m)?) }
 
+#[cfg(feature = "std")]
 /// Writes next to the target first, so that a failure never leaves half a file.
 pub fn replace(path: &Path, data: &[u8]) -> Res<()> {
     let dir = path.parent().filter(|p| !p.as_os_str().is_empty()).unwrap_or(Path::new("."));

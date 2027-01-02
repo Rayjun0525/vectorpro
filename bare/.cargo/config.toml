@@ -1,0 +1,5 @@
+[build]
+target = "x86_64-unknown-none"
+
+[target.x86_64-unknown-none]
+rustflags = ["-Crelocation-model=static", "-Clink-arg=-Tlink.ld", "--cfg", "sha2_backend=\"soft\""]

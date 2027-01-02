@@ -112,6 +112,7 @@ impl World for Native {
             "process.run" => process::run(root, args[0], args[1]),
             "process.pipeline" => process::pipeline(root, args[0], args[1]),
             "network.http" => http::run(args[0]),
+            "port.read" | "port.write" | "memory.read" | "memory.write" | "cpu.read" | "cpu.write" => Err("the operating system keeps this to itself; run the program without one".into()),
             _ => system(utf8(args[0])?, root),
         }
     }

@@ -157,25 +157,35 @@ fn output(p: &Problem, view: &View, looping: Option<&Looping>) -> Option<Option<
     fold.or_else(|| view.make(&want).map(|x| x.0)).map(Some)
 }
 
+/// An observed value; numbers are recorded as decimal text.
+fn seen(data: &[u8], t: Type) -> Option<Value> {
+    if t == Type::Int { std::str::from_utf8(data).ok()?.parse().ok().map(Value::Int) } else { Some(Value::bytes(data)) }
+}
+
 /// The next observed call, if all its inputs can be made the same way in every case.
 fn outside(view: &View, active: &[usize], worlds: &[Memory]) -> Option<(usize, Vec<X>)> {
     let next = active.iter().map(|w| worlds[*w].observed.get(worlds[*w].used)).collect::<Option<Vec<_>>>()?;
     let first = next.first()?;
     if next.iter().any(|o| o.op != first.op) { return None; }
-    let args = (0..first.args.len()).map(|a| view.make(&next.iter().map(|o| Value::bytes(o.args[a].clone())).collect::<Vec<_>>()).map(|x| x.0)).collect::<Option<_>>()?;
-    Some((ops::find(&first.op).unwrap(), args))
+    let o = ops::find(&first.op)?;
+    let args = (0..first.args.len()).map(|a| {
+        let want = next.iter().map(|w| seen(&w.args[a], ops::OPS[o].inputs[a])).collect::<Option<Vec<_>>>()?;
+        view.make(&want).map(|x| x.0)
+    }).collect::<Option<_>>()?;
+    Some((o, args))
 }
 
 /// Knowledge after an outside call, or after a new look: what was known before plus what is new.
 pub fn advance(p: &Problem, pool: &Pool, worlds: &mut [Memory], o: Option<usize>, depth: u32) -> Pool {
-    let count = pool.entries.iter().filter(|e| matches!(&*e.x, E::Outside(_))).count();
+    // Results equal to something known get no entry of their own, so the calls are counted, not the entries.
+    let count = pool.lanes.first().map_or(0, |l| worlds[l.world].used);
     let mut next = Pool::new(pool.lanes.clone(), pool.stage + 1);
     for e in pool.entries.iter().filter(|e| e.cost <= 1).take(300) { next.add(e.x.clone(), e.ty, e.vals.clone(), 0); }
     if let Some(o) = o {
         let vals = pool.lanes.iter().map(|l| {
             let w = &mut worlds[l.world];
-            let seen = w.observed.get(w.used).filter(|x| x.op == ops::OPS[o].name)?.clone();
-            w.outside(&seen.op, &seen.args.iter().map(|a| &a[..]).collect::<Vec<_>>()).ok().map(Value::bytes)
+            let call = w.observed.get(w.used).filter(|x| x.op == ops::OPS[o].name)?.clone();
+            w.outside(&call.op, &call.args.iter().map(|a| &a[..]).collect::<Vec<_>>()).ok().and_then(|r| seen(&r, ops::OPS[o].output))
         }).collect();
         next.add(Rc::new(E::Outside(count)), ops::OPS[o].output, vals, 0);
     }

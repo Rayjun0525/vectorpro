@@ -1,0 +1,17 @@
+# The executor as the only software on the machine: no operating system below it.
+[package]
+name = "bare"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[workspace]
+
+[dependencies]
+tensorpro = { path = "..", default-features = false }
+
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1
+panic = "abort"

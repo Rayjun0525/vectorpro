@@ -1,4 +1,6 @@
 //! What programs can touch. Learning happens in `Memory`; only `native::Native` reaches real files.
+#[cfg(not(feature = "std"))]
+use crate::base::*;
 use crate::ops::normalize;
 use crate::Res;
 use std::collections::BTreeMap;

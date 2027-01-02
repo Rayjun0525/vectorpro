@@ -2,6 +2,8 @@
 //!
 //! The table maps (state, one bit of each input) to (one output bit, next state). Rows that no
 //! example ever reached stay unknown, and running into one is an error instead of a guess.
+#[cfg(not(feature = "std"))]
+use crate::base::*;
 use crate::Res;
 
 pub const MAX_INPUTS: usize = 3;

@@ -1,7 +1,11 @@
 //! The provided operations. Everything a program does is built from these and from learned functions.
+#[cfg(not(feature = "std"))]
+use crate::base::*;
 use crate::json::{utf8, Json};
 use crate::world::World;
-use crate::{http, process, Res};
+use crate::Res;
+#[cfg(feature = "std")]
+use crate::{http, process};
 use std::sync::Arc;
 
 pub const MAX_BYTES: usize = 16 * 1024 * 1024;
@@ -38,7 +42,7 @@ use Touch::*;
 use Type::*;
 const fn op(name: &'static str, inputs: &'static [Type], output: Type, touch: Touch, about: &'static str) -> Op { Op { name, inputs, output, touch, about } }
 
-pub static OPS: [Op; 38] = [
+pub static OPS: [Op; 44] = [
     op("buffer.new", &[Int], Bytes, Nothing, "zero bytes of the given length"),
     op("buffer.length", &[Bytes], Int, Nothing, "number of bytes"),
     op("buffer.get", &[Bytes, Int], Int, Nothing, "one byte by position"),
@@ -74,6 +78,12 @@ pub static OPS: [Op; 38] = [
     op("network.body", &[Http], Bytes, Nothing, "HTTP body"),
     op("network.require_body", &[Http], Bytes, Nothing, "HTTP body, failing on an error status"),
     op("system.info", &[Bytes], Bytes, Outside, "platform, machine, cpu_count, cwd or pid, as JSON"),
+    op("port.read", &[Int], Int, Outside, "one byte from a device port; only without an operating system"),
+    op("port.write", &[Int, Int], Int, Outside, "send one byte to a device port; only without an operating system"),
+    op("memory.read", &[Int], Int, Outside, "one byte of physical memory; only without an operating system"),
+    op("memory.write", &[Int, Int], Int, Outside, "set one byte of physical memory; only without an operating system"),
+    op("cpu.read", &[Bytes], Int, Outside, "a control register of the CPU; only without an operating system"),
+    op("cpu.write", &[Bytes, Int], Int, Outside, "set a control register of the CPU; only without an operating system"),
     op("record.pack", &[Bytes, Int], Record, Nothing, "bytes and a number in one value"),
     op("record.buffer", &[Record], Bytes, Nothing, "the bytes of a record"),
     op("record.value", &[Record], Int, Nothing, "the number of a record"),
@@ -186,12 +196,23 @@ fn perform(op: &str, mut x: Vec<Value>, world: &mut dyn World) -> Res<Value> {
             let args = x.iter().map(|v| v.data().map(|d| &d[..])).collect::<Res<Vec<_>>>()?;
             world.outside(op, &args)?
         }
+        "port.read" | "port.write" | "memory.read" | "memory.write" | "cpu.read" | "cpu.write" => {
+            // Numbers travel as decimal text, like every other observed value.
+            let args = x.iter().map(|v| match v { Value::Int(v) => v.to_string().into_bytes(), Value::Bytes(b) => b.to_vec() }).collect::<Vec<_>>();
+            let result = world.outside(op, &args.iter().map(|a| &a[..]).collect::<Vec<_>>())?;
+            return int(utf8(&result)?.parse().map_err(|_| "expected a number")?);
+        }
+        #[cfg(not(feature = "std"))]
+        _ if op.starts_with("process.") || op.starts_with("network.") => return Err("needs an operating system".into()),
+        #[cfg(feature = "std")]
         "process.stdout" | "process.stderr" => process::decode(x[0].data()?)?.stream(&op[8..])?,
+        #[cfg(feature = "std")]
         "process.code" => {
             // A signal is reported as 128 plus its number.
             let code = process::decode(x[0].data()?)?.code;
             return i64::try_from(if code >= 0 { code } else { 128 - code }).map(Value::Int).map_err(|_| "exit code is out of range".into());
         }
+        #[cfg(feature = "std")]
         "network.status" | "network.ok" | "network.body" | "network.require_body" => {
             let (status, body) = http::decode(x[0].data()?)?;
             let ok = (200..300).contains(&status);

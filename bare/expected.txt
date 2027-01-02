@@ -1,0 +1,7 @@
+No operating system. 123456789 x 987654321 = 121932631112635269
+Clock chip: 2031-05-06 07:08
+Floating-point unit at first: works
+After fpu_off: CPU refuses it
+After fpu_on: works
+Screen memory holds the text: true
+Resetting the CPU

@@ -1,0 +1,10 @@
+{"name": "fpu_on", "description": "CPU의 실수 계산 장치를 다시 연다 (CR0 비트 3)", "inputs": {}, "uses": ["clear_bit_3"],
+  "examples": [
+    {"inputs": {}, "calls": [{"op": "cpu.read", "args": ["cr0"], "result": 2147483673}, {"op": "cpu.write", "args": ["cr0", 2147483665], "result": 1}]},
+    {"inputs": {}, "calls": [{"op": "cpu.read", "args": ["cr0"], "result": 25}, {"op": "cpu.write", "args": ["cr0", 17], "result": 1}]},
+    {"inputs": {}, "calls": [{"op": "cpu.read", "args": ["cr0"], "result": 2147549241}, {"op": "cpu.write", "args": ["cr0", 2147549233], "result": 1}]},
+    {"inputs": {}, "calls": [{"op": "cpu.read", "args": ["cr0"], "result": 1610612760}, {"op": "cpu.write", "args": ["cr0", 1610612752], "result": 1}]}],
+  "checks": [
+    {"inputs": {}, "calls": [{"op": "cpu.read", "args": ["cr0"], "result": 2147745851}, {"op": "cpu.write", "args": ["cr0", 2147745843], "result": 1}]},
+    {"inputs": {}, "calls": [{"op": "cpu.read", "args": ["cr0"], "result": 2147811387}, {"op": "cpu.write", "args": ["cr0", 2147811379], "result": 1}]},
+    {"inputs": {}, "calls": [{"op": "cpu.read", "args": ["cr0"], "result": 41}, {"op": "cpu.write", "args": ["cr0", 33], "result": 1}]}]}

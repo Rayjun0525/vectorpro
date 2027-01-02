@@ -65,6 +65,7 @@ claude mcp add tp -- $PWD/target/release/tp mcp ~/tp-programs --root ~/작업폴
 ## 문서
 
 - [LLM 연결](docs/MCP.md)
+- [OS 없이 CPU 직접 제어 시험](docs/BARE.md)
 - [.tp 파일 형식](docs/FORMAT.md)
 - [학습 방법, 측정, 한계](docs/LEARNER.md)
 - [인수인계](docs/HANDOFF.md)

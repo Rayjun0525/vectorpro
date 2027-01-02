@@ -9,12 +9,22 @@ publish = false
 [[bin]]
 name = "tp"
 path = "src/main.rs"
+required-features = ["std"]
+
+[[example]]
+name = "measure"
+required-features = ["std"]
+
+[features]
+default = ["std"]
+# Learning, real files, processes and the network. Without it only the executor remains, which needs no operating system.
+std = ["dep:tempfile", "dep:ureq", "dep:url"]
 
 [dependencies]
-sha2 = "0.11"
-tempfile = "3"
-ureq = { version = "3", default-features = false, features = ["rustls", "platform-verifier"] }
-url = "2"
+sha2 = { version = "0.11", default-features = false }
+tempfile = { version = "3", optional = true }
+ureq = { version = "3", optional = true, default-features = false, features = ["rustls", "platform-verifier"] }
+url = { version = "2", optional = true }
 
 [target.'cfg(unix)'.dependencies]
 libc = "0.2"

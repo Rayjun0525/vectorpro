@@ -1,7 +1,9 @@
 //! JSON with Python's `json` module semantics: ordered objects, unbounded integers and Python's
 //! float spelling. Contract IDs hash Python's canonical output, so spelling must be identical.
+#[cfg(not(feature = "std"))]
+use crate::base::*;
 use crate::Res;
-use std::collections::HashMap;
+use std::collections::BTreeMap;
 
 const MAX_DEPTH: usize = 1000;
 const MAX_INT_DIGITS: usize = 4300; // Python's default int conversion limit
@@ -29,7 +31,7 @@ pub fn obj<const N: usize>(fields: [(&str, Json); N]) -> Json {
 }
 
 pub fn utf8(bytes: &[u8]) -> Res<&str> {
-    std::str::from_utf8(bytes).map_err(|_| "text is not valid UTF-8".into())
+    core::str::from_utf8(bytes).map_err(|_| "text is not valid UTF-8".into())
 }
 
 pub fn unhex(text: &str) -> Res<Vec<u8>> {
@@ -231,7 +233,7 @@ impl Parser<'_> {
             Some(b'{') => {
                 self.i += 1;
                 let mut fields: Vec<(Vec<u8>, Json)> = vec![];
-                let mut seen: HashMap<Vec<u8>, usize> = HashMap::new();
+                let mut seen: BTreeMap<Vec<u8>, usize> = BTreeMap::new();
                 self.space();
                 if self.take("}") { return Ok(Json::Obj(fields)); }
                 loop {
@@ -283,7 +285,7 @@ impl Parser<'_> {
             if matches!(self.peek(), Some(b'+' | b'-')) { self.i += 1; }
             if self.digits() == 0 { self.i = mark; return self.fail("expected exponent digits"); }
         }
-        let text = std::str::from_utf8(&self.b[from..self.i]).unwrap();
+        let text = core::str::from_utf8(&self.b[from..self.i]).unwrap();
         if self.i > integer_end { return Ok(Json::Float(text.parse().map_err(|_| "invalid number")?)); }
         if text.len() - negative as usize > MAX_INT_DIGITS { return self.fail("integer has too many digits"); }
         Ok(text.parse().map(Json::Int).unwrap_or_else(|_| Json::BigInt(text.into())))
@@ -292,7 +294,7 @@ impl Parser<'_> {
         let h = self.b.get(self.i..self.i + 4).filter(|h| h.iter().all(u8::is_ascii_hexdigit));
         let Some(h) = h else { return self.fail("expected four hexadecimal digits") };
         self.i += 4;
-        Ok(u32::from_str_radix(std::str::from_utf8(h).unwrap(), 16).unwrap())
+        Ok(u32::from_str_radix(core::str::from_utf8(h).unwrap(), 16).unwrap())
     }
     /// After the opening quote.
     fn text(&mut self) -> Res<Vec<u8>> {

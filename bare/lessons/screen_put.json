@@ -1,0 +1,9 @@
+{"name": "screen_put", "description": "화면 메모리에 글자 하나를 쓴다", "inputs": {"screen": "int", "place": "int", "letter": "int"}, "uses": ["double", "add"],
+  "examples": [
+    {"inputs": {"screen": 753664, "place": 0, "letter": 65}, "calls": [{"op": "memory.write", "args": [753664, 65], "result": 1}]},
+    {"inputs": {"screen": 753664, "place": 7, "letter": 66}, "calls": [{"op": "memory.write", "args": [753678, 66], "result": 1}]},
+    {"inputs": {"screen": 720896, "place": 80, "letter": 90}, "calls": [{"op": "memory.write", "args": [721056, 90], "result": 1}]},
+    {"inputs": {"screen": 753664, "place": 1999, "letter": 33}, "calls": [{"op": "memory.write", "args": [757662, 33], "result": 1}]}],
+  "checks": [
+    {"inputs": {"screen": 720896, "place": 13, "letter": 97}, "calls": [{"op": "memory.write", "args": [720922, 97], "result": 1}]},
+    {"inputs": {"screen": 753664, "place": 161, "letter": 48}, "calls": [{"op": "memory.write", "args": [753986, 48], "result": 1}]}]}

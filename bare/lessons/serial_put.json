@@ -1,0 +1,8 @@
+{"name": "serial_put", "description": "직렬 포트로 한 글자를 보낸다", "inputs": {"byte": "int"},
+  "examples": [
+    {"inputs": {"byte": 65}, "calls": [{"op": "port.write", "args": [1016, 65], "result": 1}]},
+    {"inputs": {"byte": 10}, "calls": [{"op": "port.write", "args": [1016, 10], "result": 1}]},
+    {"inputs": {"byte": 200}, "calls": [{"op": "port.write", "args": [1016, 200], "result": 1}]}],
+  "checks": [
+    {"inputs": {"byte": 0}, "calls": [{"op": "port.write", "args": [1016, 0], "result": 1}]},
+    {"inputs": {"byte": 33}, "calls": [{"op": "port.write", "args": [1016, 33], "result": 1}]}]}

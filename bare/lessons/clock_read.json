@@ -1,0 +1,8 @@
+{"name": "clock_read", "description": "시계 칩의 값 하나를 읽는다", "inputs": {"what": "int"}, "output": "int",
+  "examples": [
+    {"inputs": {"what": 0}, "calls": [{"op": "port.write", "args": [112, 0], "result": 1}, {"op": "port.read", "args": [113], "result": 37}], "output": 37},
+    {"inputs": {"what": 9}, "calls": [{"op": "port.write", "args": [112, 9], "result": 1}, {"op": "port.read", "args": [113], "result": 49}], "output": 49},
+    {"inputs": {"what": 4}, "calls": [{"op": "port.write", "args": [112, 4], "result": 1}, {"op": "port.read", "args": [113], "result": 18}], "output": 18}],
+  "checks": [
+    {"inputs": {"what": 7}, "calls": [{"op": "port.write", "args": [112, 7], "result": 1}, {"op": "port.read", "args": [113], "result": 6}], "output": 6},
+    {"inputs": {"what": 8}, "calls": [{"op": "port.write", "args": [112, 8], "result": 1}, {"op": "port.read", "args": [113], "result": 5}], "output": 5}]}

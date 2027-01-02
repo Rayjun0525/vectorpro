@@ -1,0 +1,6 @@
+{"name": "reset", "description": "키보드 제어 칩을 통해 CPU를 다시 시작시킨다", "inputs": {},
+  "examples": [
+    {"inputs": {}, "before": {}, "calls": [{"op": "port.write", "args": [100, 254], "result": 1}]},
+    {"inputs": {}, "before": {"a": "x"}, "calls": [{"op": "port.write", "args": [100, 254], "result": 1}]}],
+  "checks": [
+    {"inputs": {}, "before": {"b": "y", "c": ""}, "calls": [{"op": "port.write", "args": [100, 254], "result": 1}]}]}

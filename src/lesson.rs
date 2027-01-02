@@ -55,13 +55,14 @@ fn observed(v: &Json) -> Res<Observed> {
     v.only(&["op", "args", "result", "after"])?;
     let op = v.req("op")?.str()?;
     let o = ops::find(op).map(|i| &ops::OPS[i]).filter(|o| o.touch == Touch::Outside).ok_or_else(|| format!("{op:?} is not an observable operation"))?;
-    let args = v.req("args")?.arr()?.iter().map(|a| Ok(value(a, Type::Bytes)?.data()?.to_vec())).collect::<Res<Vec<_>>>()?;
+    let args = v.req("args")?.arr()?.iter().map(|a| Ok(match a { Json::Int(n) => n.to_string().into_bytes(), _ => value(a, Type::Bytes)?.data()?.to_vec() })).collect::<Res<Vec<_>>>()?;
     if args.len() != o.inputs.len() { return Err(format!("{op} needs {} args", o.inputs.len())); }
     let r = v.req("result")?;
     let bytes = |k: &str| -> Res<Vec<u8>> { Ok(r.get(k).map_or(Ok(Value::bytes("")), |v| value(v, Type::Bytes))?.data()?.to_vec()) };
     let result = match o.output {
         Type::Process => { r.only(&["stdout", "stderr", "code"])?; process::encode(&bytes("stdout")?, &bytes("stderr")?, r.get("code").map_or(Ok(0), Json::int)?, None)? }
         Type::Http => { r.only(&["status", "body"])?; http::encode(r.req("status")?.int()?, &bytes("body")?)? }
+        Type::Int => r.int()?.to_string().into_bytes(),
         _ => value(r, Type::Bytes)?.data()?.to_vec(),
     };
     Ok(Observed { op: op.into(), args, result, after: v.get("after").map(files).transpose()? })

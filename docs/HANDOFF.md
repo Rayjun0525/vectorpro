@@ -6,6 +6,8 @@ Python/PyTorch 버전을 그만두고 Rust로 다시 만들었다. 학습, 저�
 `tp mcp`로 LLM에 연결해 말로 시키면 배우고 실행하는 것까지 확인했다([MCP.md](MCP.md)).
 이전 코드와 실험 기록은 커밋 `369ae58`에 있고, 이전 `.pt` 파일은 쓸 수 없다.
 
+OS 없이 켠 가상 컴퓨터에서도 `.tp`가 CPU와 장치를 움직이는 것을 확인했다([BARE.md](BARE.md), `bare/run.sh`).
+
 ## 검사
 
 ```sh

@@ -1,4 +1,6 @@
 //! Functions and their execution. A function is a calculation table or a sequence of steps.
+#[cfg(not(feature = "std"))]
+use crate::base::*;
 use crate::cell::Cell;
 use crate::ops::{self, Touch, Type, Value, OPS};
 use crate::world::World;

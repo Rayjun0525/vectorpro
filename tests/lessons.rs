@@ -31,4 +31,14 @@ fn greatest_common_divisor_from_remainder_from_subtraction() {
 }
 
 #[test]
+fn hardware_lessons() {
+    let set = learn("../bare/lessons/set_bit_3", &[]);
+    assert_eq!(run(&set, &[0x8000_0011]), 0x8000_0019);
+    learn("../bare/lessons/fpu_off", &[&set]);
+    learn("../bare/lessons/fpu_on", &[&learn("../bare/lessons/clear_bit_3", &[])]);
+    learn("../bare/lessons/screen_put", &[&learn("add", &[]), &learn("double", &[])]);
+    for n in ["serial_put", "clock_read", "reset"] { learn(&format!("../bare/lessons/{n}"), &[]); }
+}
+
+#[test]
 fn file_lessons() { for n in ["backup", "move_missing", "add_memo", "list_files"] { learn(n, &[]); } }
